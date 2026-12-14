@@ -311,6 +311,18 @@ module asm_all() {
     asm_switch();
 }
 
+// The lid held with its stop bottoms 0.05 mm below the battery top, over a
+// battery displaced along dir by just under its stop clearance plus the stop
+// chamfer. Only a stop's flat bottom, not its chamfer, reaches the battery.
+module battery_lead_in_probe(dir) {
+    clear = dir[0] != 0 ? battery_side_stop_clear : battery_end_stop_clear;
+    shift = (clear + battery_stop_chamfer - 0.1) * dir;
+    intersection() {
+        translate([0, 0, battery_top_z - 0.05 - lid_hold_down_z]) lid_part();
+        translate([shift[0], shift[1], 0]) asm_battery();
+    }
+}
+
 // Seated lid, nudged up by eps, at nominal and every seat shift.
 module lid_seated(eps, d = [0, 0]) {
     translate([d[0], d[1], eps]) lid_part();
@@ -459,6 +471,15 @@ if (mode == "main_lid_eps_up") {
     intersection() { lid_part(); translate([0, battery_end_stop_clear + 0.05, 0]) asm_battery(); }
 } else if (mode == "lid_battery_front_stop") {
     intersection() { lid_part(); translate([0, -battery_end_stop_clear - 0.05, 0]) asm_battery(); }
+} else if (mode == "lid_battery_front_lead_in") {
+    // A battery placed forward by just under its clearance plus the chamfer
+    // meets only the front ribs' chamfers as the lid comes down onto it.
+    battery_lead_in_probe([0, -1]);
+} else if (mode == "lid_battery_rear_lead_in") {
+    battery_lead_in_probe([0, 1]);
+} else if (mode == "lid_battery_side_lead_in") {
+    battery_lead_in_probe([1, 0]);
+    battery_lead_in_probe([-1, 0]);
 } else if (mode == "lid_battery_lift") {
     intersection() { lid_part(); translate([0, 0, battery_hold_down_clear + 0.05]) asm_battery(); }
 } else if (mode == "lid_pcb_clamped") {

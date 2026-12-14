@@ -203,8 +203,11 @@ assert(battery_side_stop_x[0] < carabiner_slot_edge_x - loadcell_slot_wall_t,
     "The battery side stops must sit inboard of the lid slot walls.");
 assert(battery_side_stop_x[1] < carabiner_slot_edge_x,
     "The battery side stops must stay out of the carabiner slots.");
-assert(battery_side_stop_chamfer < battery_side_stop_t,
-    "The battery side stop chamfer must leave a flat rib bottom.");
+assert(battery_stop_chamfer < battery_side_stop_t,
+    "The battery stop chamfers must leave flat rib bottoms.");
+// The backs of the plate's front notches mark where the battery's front goes.
+assert(abs(battery_front_y - (-lc_W / 2 + notch_d / 2)) < battery_end_stop_clear,
+    "The battery front must line up with the backs of the front notches.");
 assert(carabiner_shank_d < eye_ring_bore_d && eye_ring_bore_d < eye_d,
     str("Carabiner diameters must satisfy shank < ring bore < eye. Got ",
         carabiner_shank_d, ", ", eye_ring_bore_d, ", ", eye_d, " mm."));

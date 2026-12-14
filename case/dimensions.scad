@@ -87,16 +87,18 @@ battery_hold_down_clear = 0.3;
 battery_hold_down_inset = 0.5;
 // Lid ribs beside the battery stop it along X, the axis it hangs on. Both are
 // on the lid, so a lid seated off center carries the battery with it instead
-// of pinching it, and the clearance may be smaller than lid_seat_play. The
-// chamfer on each rib's battery side centers the battery as the lid closes.
+// of pinching it, and the clearance may be smaller than lid_seat_play.
 battery_side_stop_clear = 0.3;
 battery_side_stop_t = 1.2;
-battery_side_stop_chamfer = 0.8;
 // Lid ribs in front of the battery's corners and a lid wall behind it stop it
 // along Y; all end over the load cell. Their gap is larger than
 // lid_seat_play, so the lid seats without pushing the battery. The front ribs
 // are as thin as the side ribs, leaving room for the switch wires.
 battery_end_stop_clear = 0.6;
+// Every battery stop is chamfered on its battery side at the bottom, so the
+// closing lid pushes a battery placed off by up to its clearance plus this
+// into place.
+battery_stop_chamfer = 0.8;
 battery_rear_stop_t = 2.4;
 battery_rear_stop_inset = 3; // from the battery's sides
 

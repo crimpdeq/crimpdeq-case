@@ -37,7 +37,11 @@ The switch's lugs reach back over the load cell's front edge, so assemble in thi
 cell, switch, battery, PCB with its wires, then the lid. Solder the switch wires to its middle
 (common) lug and the lug toward the screw post, heat-shrink both joints and bend the wires toward
 the post, then drop the switch in with its ears in their wall grooves and the knob in the
-front-wall slot; check with a multimeter which knob position turns it on. Drive the screws with a hand
+front-wall slot; check with a multimeter which knob position turns it on. Lay the battery with
+its front edge in line with the backs of the load cell's two front edge notches and centered
+between the notch pins; the lid's chamfered battery stops push it into place from up to 1.4 mm
+off along the load cell's width and 1.1 mm along its length. Lower the lid straight down; it
+must sit flush without force before the screws go in. Drive the screws with a hand
 screwdriver and stop as soon as each head is flush; the countersunk heads snap off under more
 torque.
 
@@ -116,7 +120,10 @@ the load-cell, battery and switch wires to their pads.
 The band behind the battery mirrors the board's front band. The battery ends over the load cell
 at both ends, so lid ribs in front of its corners and a lid wall behind it, each 0.6 mm away,
 more than the lid's seating play, stop it along Y. All its stops are on the lid, so a lid seated
-off center carries the battery with it instead of pinching it.
+off center carries the battery with it instead of pinching it. Every stop, and the lid slot walls
+beside the battery, is chamfered 0.8 mm at the bottom on the battery side, so the closing lid
+pushes a battery placed slightly off into place instead of landing on it. The backs of the load
+cell's front notches mark where the battery's front goes.
 
 A 1.6 mm lip under the lid fits 0.3 mm inside the main walls at the four corners, along the
 front and rear walls beside the screw posts, the chamfers and the end walls beside the slot-wall
@@ -200,7 +207,7 @@ printable. If `bambu-studio` on `PATH` is a wrapper script, point
 
 ### Run collision checks
 
-This validates expected contacts/clearances between the enclosure parts and the internal components, including load-cell pads and notch pins, load-cell corner coverage, loaded and tilted carabiner clearance, vertical drop-in paths for the load cell, battery and PCB, lid clearance over a load cell resting 0.5 mm high, a lid that seats anywhere within its lip play and stops on its lip beyond it, no straight path from the carabiner slots into the bay, the battery's front, rear and side stops and hold-downs wherever the lid seats, the PCB fingers, edge guides and play, the USB-C shell clamp preload and its seat on the shell, the receptacle's lid pocket wherever the lid seats, lid rear stops that clear the board wherever the lid seats, the switch ear holders' stops and lid hold-down tab, switch, battery and load-cell wire routes to the cable pads, flush screw heads seated on the lid countersinks, screw pilot depth, a clear bore above each screw's short threaded length, a fully mated USB-C cable with its overmold seated in the front-wall pocket and clear of the lid wherever it seats, and separate lid view holes for the battery-status and RGB LEDs, closed by their windows and clear of the lid title.
+This validates expected contacts/clearances between the enclosure parts and the internal components, including load-cell pads and notch pins, load-cell corner coverage, loaded and tilted carabiner clearance, vertical drop-in paths for the load cell, battery and PCB, lid clearance over a load cell resting 0.5 mm high, a lid that seats anywhere within its lip play and stops on its lip beyond it, no straight path from the carabiner slots into the bay, the battery's front, rear and side stops, their lead-in chamfers and hold-downs wherever the lid seats, the PCB fingers, edge guides and play, the USB-C shell clamp preload and its seat on the shell, the receptacle's lid pocket wherever the lid seats, lid rear stops that clear the board wherever the lid seats, the switch ear holders' stops and lid hold-down tab, switch, battery and load-cell wire routes to the cable pads, flush screw heads seated on the lid countersinks, screw pilot depth, a clear bore above each screw's short threaded length, a fully mated USB-C cable with its overmold seated in the front-wall pocket and clear of the lid wherever it seats, and separate lid view holes for the battery-status and RGB LEDs, closed by their windows and clear of the lid title.
 
 ```bash
 bash scripts/check-collisions.sh
