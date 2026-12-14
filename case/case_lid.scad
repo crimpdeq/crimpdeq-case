@@ -205,13 +205,14 @@ module battery_rear_stop() {
 }
 
 // Fills the knob slot above the knob, and behind the wall stops the switch
-// body lifting. It clears the slot sides and the switch wherever the lid
-// seats.
+// body lifting. It clears the slot sides and the switch, flange included,
+// wherever the lid seats.
 module switch_slot_tab() {
     x = [switch_knob_slot_x[0] + lid_seat_play, switch_knob_slot_x[1] - lid_seat_play];
-    box(x, [outer_front_y, inner_front_y - lid_seat_play],
+    y_split = inner_front_y - lid_seat_play - switch_hold_down_clear;
+    box(x, [outer_front_y, y_split],
         [switch_z + switch_knob_w / 2 + switch_knob_clear, seam_z + internal_feature_embed]);
-    box(x, [inner_front_y - lid_seat_play, switch_body_rear_y],
+    box(x, [y_split, switch_body_rear_y],
         [switch_body_z[1] + switch_hold_down_clear, seam_z + internal_feature_embed]);
 }
 
