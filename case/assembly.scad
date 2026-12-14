@@ -30,20 +30,20 @@ module asm_pcb() {
 }
 
 // Flange on the inner front-wall face, body, lugs with the solder joints on
-// the middle and upper ones, and the knob swept over its travel. inset shrinks
+// the middle and left ones, and the knob swept over its travel. inset shrinks
 // every box, so faces the switch shares with its seat leave no sliver.
 module asm_switch(inset = 0) {
-    module part(half_x, y, z) {
-        box(span(switch_x, half_x - inset), [y[0] + inset, y[1] - inset], [z[0] + inset, z[1] - inset]);
+    module part(x, y, z) {
+        box([x[0] + inset, x[1] - inset], [y[0] + inset, y[1] - inset], [z[0] + inset, z[1] - inset]);
     }
 
-    part(switch_flange_w / 2, [inner_front_y, switch_body_y], [switch_bottom_z, switch_top_z]);
-    part(switch_body_w / 2, [switch_body_y, switch_body_rear_y], span(switch_z, switch_body_l / 2));
-    part(switch_lug_t / 2, [switch_body_rear_y, switch_lug_tip_y],
-        span(switch_z, switch_lug_pitch + switch_lug_w / 2));
-    part(switch_joint_d / 2, [switch_body_rear_y, switch_rear_y],
-        [switch_z - switch_joint_d / 2, switch_z + switch_lug_pitch + switch_joint_d / 2]);
-    part(switch_knob_w / 2, [inner_front_y - switch_knob_h, inner_front_y], switch_knob_z);
+    part(span(switch_x, switch_flange_l / 2), [inner_front_y, switch_body_y], switch_ear_z);
+    part(span(switch_x, switch_body_l / 2), [switch_body_y, switch_body_rear_y], switch_body_z);
+    part(span(switch_x, switch_lug_pitch + switch_lug_w / 2), [switch_body_rear_y, switch_lug_tip_y],
+        span(switch_z, switch_lug_t / 2));
+    part([switch_x - switch_lug_pitch - switch_joint_d / 2, switch_x + switch_joint_d / 2],
+        [switch_body_rear_y, switch_rear_y], span(switch_z, switch_joint_d / 2));
+    part(switch_knob_x, [inner_front_y - switch_knob_h, inner_front_y], span(switch_z, switch_knob_w / 2));
 }
 
 module full_assembly(show_pcb = true) {

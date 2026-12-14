@@ -24,8 +24,8 @@ and tscircuit parts need no support.
 
 To assemble the V3 case, follow the [Crimpdeq book](https://book.crimpdeq.com/assembly/crimpdeq/index.html).
 
-Before printing the full tscircuit case, print the fit coupon: the front bands of both parts,
-with the switch channel and knob slot, USB-C opening and cable pocket, PCB column, front notch pins, front screw
+Before printing the full tscircuit case, print the fit coupon: the front bands of both parts, up to the LED windows,
+with the switch ear holders and knob slot, USB-C opening and cable pocket, PCB column, front notch pins, front screw
 posts, LED windows and the lid lip. Screw them together and check the fits on your printer.
 
 ```bash
@@ -33,11 +33,11 @@ openscad -D 'part="main"' -o /tmp/fit_coupon_main.stl case/fit_coupon.scad
 openscad -D 'part="lid"' -o /tmp/fit_coupon_lid.stl case/fit_coupon.scad
 ```
 
-The switch's solder joints reach back over the load cell's front edge, so assemble in this
-order: load cell, switch, battery, PCB with its wires, then the lid. Solder the switch wires to
-its middle (common) lug and the upper one, heat-shrink both joints, then drop the switch into
-its channel with the knob in the front-wall slot; check with a multimeter which knob position
-turns it on. Drive the screws with a hand
+The switch's lugs reach back over the load cell's front edge, so assemble in this order: load
+cell, switch, battery, PCB with its wires, then the lid. Solder the switch wires to its middle
+(common) lug and the lug toward the screw post, heat-shrink both joints and bend the wires toward
+the post, then drop the switch in with its ears in their wall grooves and the knob in the
+front-wall slot; check with a multimeter which knob position turns it on. Drive the screws with a hand
 screwdriver and stop as soon as each head is flush; the countersunk heads snap off under more
 torque.
 
@@ -64,7 +64,7 @@ major version; PCB V1 uses case `v0.4.0`.
 
 ## Design
 
-The case is 89.2 × 64.6 × 27.6 mm (V3: 97.1 × 77.4 × 30.6 mm): flat front, rear and end walls with
+The case is 89.2 × 58.0 × 27.6 mm (V3: 97.1 × 77.4 × 30.6 mm): flat front, rear and end walls with
 45° chamfers, symmetric about both axes. Everything stacks over the load cell:
 
 - The load cell goes in with its strain-gauge cover facing the floor and its wires toward the
@@ -72,7 +72,7 @@ The case is 89.2 × 64.6 × 27.6 mm (V3: 97.1 × 77.4 × 30.6 mm): flat front, r
   plate. Floor pins in its four edge notches hold it in X and Y.
 - The battery lies flat on the plate's bare top face, protection-board end forward. Its leads
   leave the middle of that end; if they leave off center, turn it over so they leave right of
-  center. They turn right along its front through a recess in the PCB column. Lid bars beside
+  center. They turn right along its front to the lane beside the PCB column. Lid bars beside
   the board stop 0.3 mm above the battery: they keep it off the board's bottom parts without
   pressing it onto the load cell, which would shift the reading. Ribs on those bars hang down
   0.3 mm beside the battery and stop it along the axis it hangs on; chamfered at the bottom,
@@ -80,6 +80,10 @@ The case is 89.2 × 64.6 × 27.6 mm (V3: 97.1 × 77.4 × 30.6 mm): flat front, r
 - The board sits over the battery, top side up and unrotated, so the ESP32 module, the USB-C
   connector and both LEDs face the lid. Its wire-pad end hangs 10.1 mm in front of the battery,
   so every wire reaches its pad from below with room for the solder joint.
+- The front wall sits as far back as the front screw posts allow: they stand on the floor 0.5 mm
+  in front of the load cell. The board's front edge sits at the wall, so the board and the
+  battery lie 3.3 mm behind the load cell's front edge, and the front band in front of the load
+  cell holds only the PCB column, the posts and the switch.
 
 Each eye stays reachable through an isolated vertical U-slot that runs out through the case end,
 with 2.5 mm of clearance around the eye; on its inboard side it stays outside the battery bay
@@ -87,7 +91,7 @@ wall. The slot exits 19.5 mm from the eye center (V3: 23 mm). The slot walls are
 like the shell, because the tall lid walls take carabiner strikes. The end walls carry a groove
 for each lid slot-wall end, so the gap round it is a labyrinth.
 
-The board rests on two fingers on a floor column, on the bare strips between each wire-pad
+The board rests on two fingers on a floor column in front of the load cell, on the bare strips between each wire-pad
 column and the USB-C shell legs. The receptacle rises above the seam into a lid pocket, where
 a pad presses the flat top of the USB-C shell, right above them, by a one-layer (0.1 mm)
 preload. The front screw posts guide the board's long edges, and
@@ -98,23 +102,21 @@ maximum in the USB Type-C plug dimensions update) reach within 0.3 mm of the rec
 runs out through the lid as a notch, widened by the lid's 0.3 mm seating play so the cable
 clears it wherever the lid seats.
 
-The slide switch stands upright behind the front wall, right of the USB-C connector, in front
-of the load cell's front-right corner. Its flange lies on the inner wall face and its knob slides
-vertically in a wall slot, standing 2.5 mm proud of the front face. It drops into a channel
-beside the right front screw post: a floor ledge under it, side walls beside it and lips behind
-its body, either side of a slit for its lugs. The knob slot runs out through the top of the
-main body, so the switch drops in; a lid tab closes the slot above the knob's travel and stops
-the flange lifting. Its lugs stand above the load cell. Its wires turn up behind the solder
-joints, run over the battery beside the board, forward and down to the SW pads. The switch no
-longer reaches the corners, so the load-cell corners alone set the chamfers. The column sits
-between the J3 and J4 wire-pad columns, and lanes beside it, inside
-the front posts, carry the load-cell, battery and switch wires to their pads. The column sits between the J3 and J4 wire-pad columns, and lanes beside it, inside
-the front posts, carry the load-cell, battery and switch wires to their pads.
+The slide switch lies along the front wall, right of the right front screw post, above the
+load cell. Its flange lies on the inner wall face and its knob slides along the wall in a slot,
+standing 2.5 mm proud of the front face. Each ear drops down a groove between the wall and a lip
+onto a floor ledge, and the lips' inner faces stop the body along the wall. The knob slot runs
+out through the top of the main body, so the switch drops in; a lid tab closes the slot above
+the knob and stops the switch lifting. Its 19.6 mm flange needs a longer flat front wall, so it
+sets the chamfers. Its wires bend toward the post and run left over the load cell's front
+edge, between the right front post and the battery's front stop rib, to the SW pads. The column
+sits between the J3 and J4 wire-pad columns, and lanes beside it, inside the front posts, carry
+the load-cell, battery and switch wires to their pads.
 
-The band behind the battery mirrors the board's front band. The PCB column stops the battery's
-front; it ends over the load cell, so a lid wall 0.6 mm behind it, more than the lid's seating
-play, stops its rear. Both side ribs are on the lid, so a lid seated off center carries the
-battery with it instead of pinching it.
+The band behind the battery mirrors the board's front band. The battery ends over the load cell
+at both ends, so lid ribs in front of its corners and a lid wall behind it, each 0.6 mm away,
+more than the lid's seating play, stop it along Y. All its stops are on the lid, so a lid seated
+off center carries the battery with it instead of pinching it.
 
 A 1.6 mm lip under the lid fits 0.3 mm inside the main walls at the four corners, along the
 front and rear walls beside the screw posts, the chamfers and the end walls beside the slot-wall
@@ -198,7 +200,7 @@ printable. If `bambu-studio` on `PATH` is a wrapper script, point
 
 ### Run collision checks
 
-This validates expected contacts/clearances between the enclosure parts and the internal components, including load-cell pads and notch pins, load-cell corner coverage, loaded and tilted carabiner clearance, vertical drop-in paths for the load cell, battery and PCB, lid clearance over a load cell resting 0.5 mm high, a lid that seats anywhere within its lip play and stops on its lip beyond it, no straight path from the carabiner slots into the bay, the battery's stops and hold-downs wherever the lid seats, the PCB fingers, edge guides and play, the USB-C shell clamp preload and its seat on the shell, the receptacle's lid pocket wherever the lid seats, lid rear stops that clear the board wherever the lid seats, the switch channel's stops and lid hold-down tab, switch, battery and load-cell wire routes to the cable pads, flush screw heads seated on the lid countersinks, screw pilot depth, a clear bore above each screw's short threaded length, a fully mated USB-C cable with its overmold seated in the front-wall pocket and clear of the lid wherever it seats, and separate lid view holes for the battery-status and RGB LEDs, closed by their windows and clear of the lid title.
+This validates expected contacts/clearances between the enclosure parts and the internal components, including load-cell pads and notch pins, load-cell corner coverage, loaded and tilted carabiner clearance, vertical drop-in paths for the load cell, battery and PCB, lid clearance over a load cell resting 0.5 mm high, a lid that seats anywhere within its lip play and stops on its lip beyond it, no straight path from the carabiner slots into the bay, the battery's front, rear and side stops and hold-downs wherever the lid seats, the PCB fingers, edge guides and play, the USB-C shell clamp preload and its seat on the shell, the receptacle's lid pocket wherever the lid seats, lid rear stops that clear the board wherever the lid seats, the switch ear holders' stops and lid hold-down tab, switch, battery and load-cell wire routes to the cable pads, flush screw heads seated on the lid countersinks, screw pilot depth, a clear bore above each screw's short threaded length, a fully mated USB-C cable with its overmold seated in the front-wall pocket and clear of the lid wherever it seats, and separate lid view holes for the battery-status and RGB LEDs, closed by their windows and clear of the lid title.
 
 ```bash
 bash scripts/check-collisions.sh

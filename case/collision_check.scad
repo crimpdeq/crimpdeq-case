@@ -239,7 +239,6 @@ module wire_path(points, size) {
 wire_env = wire_d + 0.1;
 wire_single = [1, 1, 1] * wire_env;
 wire_pair_stacked = [1, 1, 2] * wire_env; // two wires stacked in Z
-wire_pair_flat = [2, 2, 1] * wire_env; // two wires side by side
 
 function pad_point(i, z) = [pcb_cable_pads[i][0], pcb_y + pcb_cable_pads[i][1], z];
 
@@ -248,28 +247,27 @@ j4_lane_x = (pcb_support_windows[1][1] + pcb_W / 2 + pcb_guide_clear) / 2;
 pad_run_z = pad_probe_z - wire_pair_stacked[2] / 2;
 
 // The load-cell wires leave the gauge cover toward the front under the plate,
-// come out at its front edge below the J3 pads, rise in front of the battery
-// and run forward under the pads.
+// come out at its front edge below the J3 pads, rise in front of it and run
+// forward under the pads.
 module loadcell_wire_probe() {
     w = loadcell_wire_bundle[0];
     h = loadcell_wire_bundle[1];
     size = [w, w, h];
     lane_x = -j4_lane_x;
     under_z = loadcell_bottom_z - 0.05 - h / 2;
-    rise_y = battery_front_y - 0.4 - w / 2;
+    rise_y = -lc_W / 2 - 0.4 - w / 2;
     run_z = pad_probe_z - h / 2;
     wire_path([
         [0, -gauge_cover_y - gauge_cover_l / 2 - w / 2, under_z],
-        [lane_x, battery_front_y + 1.5, under_z],
+        [lane_x, -lc_W / 2 + 1.5, under_z],
         [lane_x, rise_y, under_z],
         [lane_x, rise_y, run_z],
         [lane_x, pcb_y + pcb_cable_pads[3][1], run_z]
     ], size);
 }
 
-// Battery leads leave the middle of the front end, turn right along it
-// through the PCB column's recess to the lane and run forward below the B+
-// and B- pads.
+// Battery leads leave the middle of the front end, turn right along it to the
+// lane and run forward below the B+ and B- pads.
 module battery_wire_probe() {
     run_y = battery_front_y - 0.05 - wire_pair_stacked[1] / 2;
     split = [j4_lane_x, pcb_y + pcb_cable_pads[6][1], pad_run_z];
@@ -283,24 +281,18 @@ module battery_wire_probe() {
         wire_path([split, pad_point(i, pad_probe_z)], wire_single);
 }
 
-// Switch wires leave the joints on the middle and upper lugs, turn up behind
-// them, run left over the battery beside the board, forward in front of the
-// battery, drop beside the right front post and split to the SW- and SW+
-// pads.
+// Switch wires leave the joints on the middle and left lugs toward the post,
+// run left over the load cell's front edge between the right front post and
+// the battery's front stop rib, rise in the lane beside the column and split
+// to the SW- and SW+ pads.
 module switch_wire_probe() {
-    bend_y = switch_rear_y + switch_wire_bend / 2;
-    over_z = battery_top_z + 0.05 + wire_pair_flat[2] / 2;
-    over_x = pcb_W / 2 + 0.3 + wire_pair_flat[0] / 2;
-    drop_y = battery_front_y - 0.3 - wire_pair_flat[1] / 2;
-    split = [j4_lane_x, drop_y, pad_run_z];
+    run_y = pcb_column_y[1] + 0.05 + wire_pair_stacked[1] / 2;
+    split = [j4_lane_x, run_y, pad_run_z];
     wire_path([
-        [switch_x, switch_rear_y + 0.05 + wire_pair_flat[1] / 2, switch_z + switch_lug_pitch / 2],
-        [switch_x, bend_y, over_z],
-        [over_x, bend_y, over_z],
-        [over_x, drop_y, over_z],
-        [over_x, drop_y, pad_run_z]
-    ], wire_pair_flat);
-    wire_path([[over_x, drop_y, pad_run_z], split], wire_pair_stacked);
+        [switch_x - switch_lug_pitch - switch_joint_d / 2 - 0.05 - wire_pair_stacked[0] / 2, run_y, switch_z],
+        [j4_lane_x, run_y, switch_z],
+        split
+    ], wire_pair_stacked);
     for (i = [4, 5])
         wire_path([split, pad_point(i, pad_probe_z)], wire_single);
 }
@@ -366,8 +358,6 @@ if (mode == "main_lid_eps_up") {
     intersection() { main_part(); carabiner_eye_probe(1); }
 } else if (mode == "main_battery") {
     intersection() { main_part(); asm_battery(); }
-} else if (mode == "main_battery_stop_y_neg") {
-    intersection() { main_part(); translate([0, -battery_stop_clear - 0.05, 0]) asm_battery(); }
 } else if (mode == "main_loadcell_drop_in") {
     intersection() { main_part(); loadcell_drop_in_probe(); }
 } else if (mode == "main_battery_drop_in") {
@@ -396,10 +386,10 @@ if (mode == "main_lid_eps_up") {
 } else if (mode == "main_loadcell_wires") {
     intersection() { main_part(); loadcell_wire_probe(); }
 } else if (mode == "main_switch") {
-    // The flange rests on the wall and the ledge, so it may touch them.
+    // The flange rests on the wall and the ledges, so it may touch them.
     intersection() { main_part(); asm_switch(inset = 0.01); }
 } else if (mode == "main_switch_back_stop") {
-    // Pushed in past its play, the switch body meets the channel lips.
+    // Pushed in past its play, the switch ears meet their lips.
     intersection() { main_part(); translate([0, switch_clear + 0.05, 0]) asm_switch(); }
 } else if (mode == "main_switch_side_stop_x_neg") {
     intersection() { main_part(); translate([-switch_clear - 0.05, 0, 0]) asm_switch(); }
@@ -466,7 +456,9 @@ if (mode == "main_lid_eps_up") {
 } else if (mode == "lid_battery_stop_x_pos") {
     intersection() { lid_part(); translate([battery_side_stop_clear + 0.05, 0, 0]) asm_battery(); }
 } else if (mode == "lid_battery_rear_stop") {
-    intersection() { lid_part(); translate([0, battery_rear_stop_clear + 0.05, 0]) asm_battery(); }
+    intersection() { lid_part(); translate([0, battery_end_stop_clear + 0.05, 0]) asm_battery(); }
+} else if (mode == "lid_battery_front_stop") {
+    intersection() { lid_part(); translate([0, -battery_end_stop_clear - 0.05, 0]) asm_battery(); }
 } else if (mode == "lid_battery_lift") {
     intersection() { lid_part(); translate([0, 0, battery_hold_down_clear + 0.05]) asm_battery(); }
 } else if (mode == "lid_pcb_clamped") {

@@ -3,7 +3,7 @@
 // - screw holes aligned with case_main.scad
 // - carabiner slot walls that close the electronics bay above the load cell
 // - USB-C receptacle pocket and shell clamp, PCB rear stops, battery hold-downs,
-//   side stops and rear stop
+//   side, front and rear stops
 // - switch tab closing the knob slot and holding the switch down
 // - countersunk screw holes
 // - locating lip inside the main walls
@@ -170,21 +170,28 @@ module battery_side_stops() {
         }
 }
 
+// Ribs from each hold-down's front end down in front of the battery's corner.
+module battery_front_stops() {
+    for (s = [-1, 1])
+        box(s * [battery_hold_down_x[0], battery_side_stop_x[1]], [battery_hold_down_y[0], battery_stop_front_y],
+            [lid_hold_down_z, seam_z + internal_feature_embed]);
+}
+
 // The battery ends over the load cell, so this wall stops just above it.
 module battery_rear_stop() {
     box(span(0, bat_W / 2 - battery_rear_stop_inset), [battery_stop_rear_y, battery_stop_rear_y + battery_rear_stop_t],
         [lid_hold_down_z, seam_z + internal_feature_embed]);
 }
 
-// Fills the knob slot above the knob's travel, and behind the wall stops the
-// switch flange lifting. It clears the slot sides and the flange wherever the
-// lid seats.
+// Fills the knob slot above the knob, and behind the wall stops the switch
+// body lifting. It clears the slot sides and the switch wherever the lid
+// seats.
 module switch_slot_tab() {
-    x = span(switch_x, switch_knob_slot_w / 2 - lid_seat_play);
+    x = [switch_knob_slot_x[0] + lid_seat_play, switch_knob_slot_x[1] - lid_seat_play];
     box(x, [outer_front_y, inner_front_y - lid_seat_play],
-        [switch_knob_z[1] + switch_knob_clear, seam_z + internal_feature_embed]);
+        [switch_z + switch_knob_w / 2 + switch_knob_clear, seam_z + internal_feature_embed]);
     box(x, [inner_front_y - lid_seat_play, switch_body_rear_y],
-        [switch_top_z + switch_hold_down_clear, seam_z + internal_feature_embed]);
+        [switch_body_z[1] + switch_hold_down_clear, seam_z + internal_feature_embed]);
 }
 
 module brand_engrave_lid() {
@@ -206,6 +213,7 @@ module lid_part() {
             pcb_rear_stops();
             battery_hold_downs();
             battery_side_stops();
+            battery_front_stops();
             battery_rear_stop();
             switch_slot_tab();
         }

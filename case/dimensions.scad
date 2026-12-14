@@ -79,14 +79,11 @@ bat_L = 30;
 bat_W = 25;
 bat_T = 10;
 battery_side_clear = 0.5; // to the bay walls beside the eye slots
-battery_stop_clear = 0.3; // to the front column
-battery_lead_clear = 0.3; // round the leads in the front column's recess
 // Lid hold-downs beside the board stop this far above the battery. They limit
 // how far it can lift without pressing it onto the load cell, whose reading
 // would shift under the load.
 battery_hold_down_clear = 0.3;
-// The hold-downs stop this far inside the battery's rear edge and behind the
-// switch wire bend.
+// The hold-downs stop this far inside the battery's rear edge.
 battery_hold_down_inset = 0.5;
 // Lid ribs beside the battery stop it along X, the axis it hangs on. Both are
 // on the lid, so a lid seated off center carries the battery with it instead
@@ -95,9 +92,11 @@ battery_hold_down_inset = 0.5;
 battery_side_stop_clear = 0.3;
 battery_side_stop_t = 1.2;
 battery_side_stop_chamfer = 0.8;
-// Lid wall behind the battery, which ends over the load cell. Its gap is
-// larger than lid_seat_play, so the lid seats without pushing the battery.
-battery_rear_stop_clear = 0.6;
+// Lid ribs in front of the battery's corners and a lid wall behind it stop it
+// along Y; all end over the load cell. Their gap is larger than
+// lid_seat_play, so the lid seats without pushing the battery. The front ribs
+// are as thin as the side ribs, leaving room for the switch wires.
+battery_end_stop_clear = 0.6;
 battery_rear_stop_t = 2.4;
 battery_rear_stop_inset = 3; // from the battery's sides
 
@@ -196,37 +195,36 @@ pcb_rear_stop_below = 1.0; // reach below the board underside
 pcb_rear_stop_chamfer = 0.8;
 
 // SS12F15VG4 slide switch (SPDT, wired as on/off), from the Vimex SS-12F15
-// drawing and the seller's 13 mm overall height. It stands upright behind the
-// front wall, its flange on the inner face and its knob, sliding along Z,
+// drawing and the seller's 13 mm overall height. It lies along X behind the
+// front wall, its flange on the inner face and its knob, sliding along X,
 // through a wall slot. The flange's ear holes are not used.
-switch_flange_l = 19.6; // along Z
-switch_flange_w = 4.6; // along X
+switch_flange_l = 19.6; // along X
+switch_flange_w = 4.6; // along Z
 switch_flange_t = 0.45;
-switch_body_l = 11.5; // along Z
-switch_body_w = 5.5; // along X
+switch_body_l = 11.5; // along X
+switch_body_w = 5.5; // along Z
 switch_body_depth = 5.0; // flange to the terminal base
 switch_knob_w = 3.0; // square
 switch_knob_h = 4.5; // above the flange
 switch_travel = 3.2;
-// Three solder lugs on the body's center line, pitch apart along Z. Wires go
-// to the middle (common) lug and the upper one, heat-shrunk over the lug.
+// Three solder lugs on the body's center line, pitch apart along X. Wires go
+// to the middle (common) lug and the one toward the screw post, heat-shrunk
+// over the lug, and bend toward the post.
 switch_lug_pitch = 3.0;
 switch_lug_w = 1.6;
 switch_lug_t = 0.46;
 switch_lug_len = 3.0;
 switch_joint_d = 2.5;
-switch_joint_len = 3.0; // beyond the lug tips
-// It drops into a channel behind the wall: side walls and lips behind its
-// body, beside a slit for the lugs, and a floor ledge under it. The knob slot
-// runs out through the top of the main body; a lid tab closes it above the
-// knob and stops the flange lifting.
-switch_clear = 0.3; // round the body in its channel
+switch_joint_len = 0.5; // beyond the lug tips
+// It drops in from above: each ear slides down a groove between the wall and
+// a lip, on a ledge from the floor, and the lips' inner faces stop the body
+// along X. The knob slot runs out through the top of the main body; a lid tab
+// closes it above the knob and stops the switch lifting.
+switch_clear = 0.3; // round the ears and body in their grooves
 switch_knob_clear = 0.3; // round the knob in its slot
-switch_channel_t = 1.2;
-switch_hold_down_clear = 0.2; // lid tab above the flange
-// Room behind the solder joints for the wires to turn up over the battery.
-switch_wire_bend = 3.5;
-switch_loadcell_clear = 0.5; // lowest lug above the load cell
+switch_lip_t = 1.2;
+switch_hold_down_clear = 0.2; // lid tab above the body
+switch_loadcell_clear = 0.5; // switch underside above the load cell
 
 // Countersunk Phillips self-tapping screws, sold as M2.5x10, shared by main
 // and lid. Their coarse ~0.9 mm pitch thread forms in PLA with far less
@@ -278,7 +276,7 @@ brand_font = "Liberation Sans:style=Bold"; // bundled with OpenSCAD
 brand_depth = 0.8;
 // Both titles are centered and this long, the largest that keeps the lid one
 // brand_led_clear from the LED holes, so it never opens their windows.
-brand_l = 48.6;
+brand_l = 40.6;
 brand_led_clear = 0.6;
 // Rear-wall title, spanning the flat rear wall.
 rear_brand_text = "crimpdeq.com";
