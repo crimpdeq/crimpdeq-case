@@ -1,9 +1,9 @@
 //
 // Fit coupon: the front bands of the main body and lid, in print layout.
 // Print them before the full case to check the printer's tolerances on the
-// switch grip, USB-C opening and cable pocket, PCB column, front notch pins,
-// screw pilots and countersinks, LED windows and the lid lip, then screw the
-// two together.
+// switch channel and knob slot, USB-C opening and cable pocket, PCB column,
+// front notch pins, screw pilots and countersinks, LED windows and the lid
+// lip, then screw the two together.
 // Units: mm
 //
 

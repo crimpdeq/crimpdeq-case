@@ -3,7 +3,7 @@
 // - load-cell pads and notch pins
 // - floor column carrying the PCB under the USB-C connector
 // - screw pilots for the self-tapping screws, threaded only near the tip
-// - front-wall USB-C opening and switch opening
+// - front-wall USB-C opening, switch channel and knob slot
 // - open carabiner U-slots
 //
 
@@ -26,8 +26,6 @@ lid_preview_alpha = 0.8; // higher alpha = more opaque
 thread_depth = screw_tip_depth + screw_thread_tip_clear;
 notch_pin_d = notch_d - 2 * notch_pin_clear;
 
-assert(loadcell_top_z < switch_z - switch_h / 2 - switch_clear,
-    "The notch pins must stay below the switch.");
 assert(thread_depth <= seam_z - floor_t,
     str("Screw pilot depth ", thread_depth, " mm does not fit the posts."));
 assert(screw_thread_d < screw_d && screw_d < screw_shank_clear_d && screw_shank_clear_d <= screw_post_d - 3,
@@ -36,8 +34,8 @@ assert(shank_clear_depth > 0 && screw_thread_len >= 1.5 * screw_d && screw_threa
     "The screw must thread 1.5 to 2 diameters below a clear bore: enough to hold the lid, short enough to strip before the screw snaps.");
 assert(screw_x - screw_post_d / 2 > max([for (p = pcb_cable_pads) abs(p[0])]) + wire_d / 2 + 0.5,
     "The front screw posts must leave a lane beside the wire pads.");
-assert(usb_x + usb_pocket_w / 2 < switch_x - switch_w / 2 - switch_flange - 1,
-    "The switch flange must clear the USB-C pocket.");
+assert(usb_x + usb_pocket_w / 2 < switch_x - switch_knob_slot_w / 2 - 1,
+    "The switch knob slot must clear the USB-C pocket.");
 
 module loadcell_pads() {
     for (x_sign = [-1, 1], y_sign = [-1, 1])
@@ -111,21 +109,26 @@ module carabiner_slot_cuts() {
                 carabiner_slot_2d(x_sign);
 }
 
-// Thickens the front wall round the switch opening to switch_grip_len,
-// standing on the floor.
-module switch_collar() {
-    box(span(switch_x, switch_w / 2 + switch_collar_t),
-        [switch_grip_y, inner_front_y + internal_feature_embed],
-        [floor_top_z - internal_feature_embed, switch_z + switch_h / 2 + switch_collar_t]);
+// Channel the switch drops into, from the floor to the top of its body: a
+// ledge under it, side walls beside it and lips behind its body, either side
+// of a slit for the lugs and their joints. It merges into the right front
+// screw post.
+module switch_channel() {
+    difference() {
+        box(span(switch_x, switch_channel_half_w), [inner_front_y - internal_feature_embed, switch_channel_rear_y],
+            [floor_top_z - internal_feature_embed, switch_channel_top_z]);
+        box(span(switch_x, switch_body_w / 2 + switch_clear), [inner_front_y - 0.1, switch_body_rear_y + switch_clear],
+            [switch_bottom_z, switch_channel_top_z + 0.1]);
+        box(span(switch_x, switch_slit_w / 2), [switch_body_rear_y, switch_channel_rear_y + 0.1],
+            [switch_bottom_z, switch_channel_top_z + 0.1]);
+    }
 }
 
-// The opening grips the bezel over switch_grip_len; the cavity behind it
-// clears the switch body.
-module switch_cuts() {
-    box(span(switch_x, switch_w / 2), [outer_front_y - 0.1, switch_grip_y + 0.01],
-        span(switch_z, switch_h / 2));
-    box(span(switch_x, switch_w / 2 + switch_clear), [switch_grip_y, switch_rear_y + switch_clear],
-        span(switch_z, switch_h / 2 + switch_clear));
+// The knob slot runs out through the top of the main body, so the switch
+// drops in; the lid tab closes it above the knob.
+module switch_knob_slot() {
+    box(span(switch_x, switch_knob_slot_w / 2), [outer_front_y - 0.1, inner_front_y + 0.1],
+        [switch_knob_z[0] - switch_knob_clear, seam_z + 0.1]);
 }
 
 // Centered on the bottom face, mirrored so it reads from below.
@@ -162,12 +165,12 @@ module main_part() {
             pcb_column();
             screw_posts();
             main_carabiner_slot_walls();
-            switch_collar();
+            switch_channel();
         }
         screw_pilots();
         carabiner_slot_cuts();
         end_wall_grooves();
-        switch_cuts();
+        switch_knob_slot();
         usb_hole_cut();
         usb_pocket_cut();
         brand_engrave_bottom();

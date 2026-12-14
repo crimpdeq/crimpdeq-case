@@ -195,21 +195,38 @@ pcb_rear_stop_t = 2.4;
 pcb_rear_stop_below = 1.0; // reach below the board underside
 pcb_rear_stop_chamfer = 0.8;
 
-// Front-wall switch (KCD11 10x15 mm). Measured 15.2 mm from its front to the
-// end of its heat-shrunk solder joints; all of it is taken as behind the
-// outer wall face, the worst case.
-switch_w = 15; // along X
-switch_h = 10; // along Z
-switch_depth = 15.2;
-switch_clear = 0.4;
-switch_flange = 1.0; // bezel lip beyond the opening on the outer face
-// The bezel is held only by friction in its wall opening. v2.0.0's 3.0 mm
-// wall held it; a collar behind the front wall restores that length.
-switch_grip_len = 3.0;
-switch_collar_t = 1.2;
+// SS12F15VG4 slide switch (SPDT, wired as on/off), from the Vimex SS-12F15
+// drawing and the seller's 13 mm overall height. It stands upright behind the
+// front wall, its flange on the inner face and its knob, sliding along Z,
+// through a wall slot. The flange's ear holes are not used.
+switch_flange_l = 19.6; // along Z
+switch_flange_w = 4.6; // along X
+switch_flange_t = 0.45;
+switch_body_l = 11.5; // along Z
+switch_body_w = 5.5; // along X
+switch_body_depth = 5.0; // flange to the terminal base
+switch_knob_w = 3.0; // square
+switch_knob_h = 4.5; // above the flange
+switch_travel = 3.2;
+// Three solder lugs on the body's center line, pitch apart along Z. Wires go
+// to the middle (common) lug and the upper one, heat-shrunk over the lug.
+switch_lug_pitch = 3.0;
+switch_lug_w = 1.6;
+switch_lug_t = 0.46;
+switch_lug_len = 3.0;
+switch_joint_d = 2.5;
+switch_joint_len = 3.0; // beyond the lug tips
+// It drops into a channel behind the wall: side walls and lips behind its
+// body, beside a slit for the lugs, and a floor ledge under it. The knob slot
+// runs out through the top of the main body; a lid tab closes it above the
+// knob and stops the flange lifting.
+switch_clear = 0.3; // round the body in its channel
+switch_knob_clear = 0.3; // round the knob in its slot
+switch_channel_t = 1.2;
+switch_hold_down_clear = 0.2; // lid tab above the flange
 // Room behind the solder joints for the wires to turn up over the battery.
 switch_wire_bend = 3.5;
-switch_loadcell_clear = 0.5; // switch underside above the load cell
+switch_loadcell_clear = 0.5; // lowest lug above the load cell
 
 // Countersunk Phillips self-tapping screws, sold as M2.5x10, shared by main
 // and lid. Their coarse ~0.9 mm pitch thread forms in PLA with far less

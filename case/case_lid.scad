@@ -4,6 +4,7 @@
 // - carabiner slot walls that close the electronics bay above the load cell
 // - USB-C receptacle pocket and shell clamp, PCB rear stops, battery hold-downs,
 //   side stops and rear stop
+// - switch tab closing the knob slot and holding the switch down
 // - countersunk screw holes
 // - locating lip inside the main walls
 //
@@ -175,6 +176,17 @@ module battery_rear_stop() {
         [lid_hold_down_z, seam_z + internal_feature_embed]);
 }
 
+// Fills the knob slot above the knob's travel, and behind the wall stops the
+// switch flange lifting. It clears the slot sides and the flange wherever the
+// lid seats.
+module switch_slot_tab() {
+    x = span(switch_x, switch_knob_slot_w / 2 - lid_seat_play);
+    box(x, [outer_front_y, inner_front_y - lid_seat_play],
+        [switch_knob_z[1] + switch_knob_clear, seam_z + internal_feature_embed]);
+    box(x, [inner_front_y - lid_seat_play, switch_body_rear_y],
+        [switch_top_z + switch_hold_down_clear, seam_z + internal_feature_embed]);
+}
+
 module brand_engrave_lid() {
     translate([0, 0, lid_top_z - brand_depth])
         linear_extrude(height = brand_depth + 0.1)
@@ -195,6 +207,7 @@ module lid_part() {
             battery_hold_downs();
             battery_side_stops();
             battery_rear_stop();
+            switch_slot_tab();
         }
         screw_holes();
         led_view_holes();

@@ -60,21 +60,32 @@ screw_tip_depth = screw_len + screw_head_sink - lid_t;
 // Clear bore from the post top down to the threaded length.
 shank_clear_depth = screw_tip_depth - screw_thread_len;
 
-// Front-wall switch over the load cell's front-right corner, its collar
-// against the right front screw post. The model spans its measured depth from
-// the outer face.
-switch_x = screw_x + screw_post_d / 2 + switch_collar_t + switch_w / 2;
-switch_z = loadcell_top_z + switch_loadcell_clear + switch_h / 2;
-switch_rear_y = outer_front_y + switch_depth;
-switch_grip_y = outer_front_y + switch_grip_len; // inner end of the opening
+// Upright slide switch in front of the load cell, its channel merged into the
+// right front screw post. Its lugs stand above the load
+// cell, so their solder joints may reach back over it; below them it stands
+// on a floor ledge in front of the load cell.
+switch_x = screw_x + screw_post_d / 2 + switch_clear + switch_body_w / 2;
+switch_z = loadcell_top_z + switch_loadcell_clear + switch_lug_pitch + switch_lug_w / 2;
+switch_bottom_z = switch_z - switch_flange_l / 2;
+switch_top_z = switch_z + switch_flange_l / 2;
+switch_body_y = inner_front_y + switch_flange_t; // flange back face
+switch_body_rear_y = switch_body_y + switch_body_depth;
+switch_lug_tip_y = switch_body_rear_y + switch_lug_len;
+switch_rear_y = switch_lug_tip_y + switch_joint_len; // end of the solder joints
+switch_knob_z = span(switch_z, (switch_travel + switch_knob_w) / 2); // over its travel
+switch_knob_slot_w = switch_knob_w + 2 * switch_knob_clear;
+switch_channel_half_w = switch_body_w / 2 + switch_clear + switch_channel_t;
+switch_channel_rear_y = switch_body_rear_y + switch_clear + switch_channel_t;
+switch_channel_top_z = switch_z + switch_body_l / 2;
+switch_slit_w = switch_joint_d + 2 * switch_clear;
 
 // 45 degree chamfers at the four corners: |x| +/- y = chamfer_k. The inner
-// chamfers pass outside the guarded load-cell corners; the flat front wall
-// carries the switch flange.
+// chamfers pass outside the guarded load-cell corners and leave the switch
+// channel on the flat front wall.
 chamfer_wall_k = wall_t * sqrt(2);
 chamfer_k = max(
     lc_L / 2 + lc_W / 2 + 2 * loadcell_guard_clear + chamfer_wall_k,
-    switch_x + switch_w / 2 + switch_flange + case_corner_r - outer_front_y
+    switch_x + switch_channel_half_w - inner_front_y + chamfer_wall_k
 );
 inner_chamfer_k = chamfer_k - chamfer_wall_k;
 
@@ -160,8 +171,18 @@ assert(screw_y + screw_post_d / 2 >= inner_rear_y - 0.01,
     "Screw posts must merge into the front and rear walls.");
 assert(screw_y - screw_post_d / 2 > battery_stop_rear_y + battery_rear_stop_t,
     "The rear screw posts must stay behind the battery and its rear stop.");
-assert(switch_x - switch_w / 2 - switch_clear > bat_W / 2,
-    "The switch must stand beside the battery.");
+assert(switch_x - switch_slit_w / 2 > bat_W / 2,
+    "The switch's solder joints must stand beside the battery.");
+assert(switch_bottom_z >= floor_top_z,
+    "The switch must stand on the floor ledge.");
+assert(switch_top_z + switch_hold_down_clear < seam_z - lid_lip_depth,
+    "The switch must stay below the lid lip, under its hold-down tab.");
+assert(switch_channel_rear_y < -lc_W / 2 - notch_d / 2,
+    "The switch channel must stay in front of the front notch pins.");
+assert(switch_knob_z[1] + switch_knob_clear < seam_z - 2,
+    "The lid tab must close the knob slot over at least 2 mm.");
+assert(switch_slit_w < switch_body_w - 2,
+    "The channel lips must bear on the switch body beside the lug slit.");
 assert(switch_rear_y + switch_wire_bend < -carabiner_slot_d / 2 - loadcell_slot_wall_t,
     "The switch and its wire bend must stay in front of the carabiner slot walls.");
 assert(chamfer_k - outer_rear_y > 0,

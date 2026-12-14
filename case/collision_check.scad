@@ -87,15 +87,6 @@ module screw_thread_probe() {
         cylinder(d = screw_d, h = screw_thread_len - 0.05);
 }
 
-// Strips beside each side of the switch opening at its inner end. Only the
-// collar is there, so they find material only if the opening grips the bezel
-// over the whole switch_grip_len.
-module switch_grip_probe() {
-    for (x_sign = [-1, 1])
-        translate([switch_x + x_sign * (switch_w / 2 + 0.06), switch_grip_y - 0.06, switch_z])
-            cube([0.1, 0.1, switch_h - 1], center = true);
-}
-
 // Vertical drop-in paths from each seat to above the case.
 module loadcell_drop_in_probe() {
     translate([0, 0, loadcell_bottom_z + 0.05])
@@ -292,9 +283,10 @@ module battery_wire_probe() {
         wire_path([split, pad_point(i, pad_probe_z)], wire_single);
 }
 
-// Switch wires turn up behind the joints, run left over the battery beside
-// the board, forward in front of the battery, drop beside the right front
-// post and split to the SW- and SW+ pads.
+// Switch wires leave the joints on the middle and upper lugs, turn up behind
+// them, run left over the battery beside the board, forward in front of the
+// battery, drop beside the right front post and split to the SW- and SW+
+// pads.
 module switch_wire_probe() {
     bend_y = switch_rear_y + switch_wire_bend / 2;
     over_z = battery_top_z + 0.05 + wire_pair_flat[2] / 2;
@@ -302,7 +294,7 @@ module switch_wire_probe() {
     drop_y = battery_front_y - 0.3 - wire_pair_flat[1] / 2;
     split = [j4_lane_x, drop_y, pad_run_z];
     wire_path([
-        [switch_x, switch_rear_y + 0.05 + wire_pair_flat[1] / 2, switch_z],
+        [switch_x, switch_rear_y + 0.05 + wire_pair_flat[1] / 2, switch_z + switch_lug_pitch / 2],
         [switch_x, bend_y, over_z],
         [over_x, bend_y, over_z],
         [over_x, drop_y, over_z],
@@ -403,11 +395,18 @@ if (mode == "main_lid_eps_up") {
     intersection() { main_part(); battery_wire_probe(); }
 } else if (mode == "main_loadcell_wires") {
     intersection() { main_part(); loadcell_wire_probe(); }
-} else if (mode == "main_switch_grip") {
-    intersection() { main_part(); switch_grip_probe(); }
 } else if (mode == "main_switch") {
-    // The bezel is a press fit in the opening, so it may touch its sides.
+    // The flange rests on the wall and the ledge, so it may touch them.
     intersection() { main_part(); asm_switch(inset = 0.01); }
+} else if (mode == "main_switch_back_stop") {
+    // Pushed in past its play, the switch body meets the channel lips.
+    intersection() { main_part(); translate([0, switch_clear + 0.05, 0]) asm_switch(); }
+} else if (mode == "main_switch_side_stop_x_neg") {
+    intersection() { main_part(); translate([-switch_clear - 0.05, 0, 0]) asm_switch(); }
+} else if (mode == "main_switch_side_stop_x_pos") {
+    intersection() { main_part(); translate([switch_clear + 0.05, 0, 0]) asm_switch(); }
+} else if (mode == "main_switch_seat") {
+    intersection() { main_part(); translate([0, 0, -0.05]) asm_switch(); }
 } else if (mode == "main_screw_pilot_fit") {
     intersection() { main_part(); screw_core_probe(); }
 } else if (mode == "main_screw_shank_clear") {
@@ -498,6 +497,16 @@ if (mode == "main_lid_eps_up") {
     intersection() { lid_part(); loadcell_wire_probe(); }
 } else if (mode == "lid_switch") {
     intersection() { lid_part(); asm_switch(); }
+} else if (mode == "lid_switch_shifted") {
+    for (d = lid_seat_shifts)
+        intersection() { translate([d[0], d[1], 0]) lid_part(); asm_switch(); }
+} else if (mode == "lid_switch_hold_down") {
+    // Wherever the lid seats, the tab stops the flange lifting past its play.
+    intersection_for (d = lid_seat_shifts)
+        intersection() {
+            translate([d[0], d[1], 0]) switch_slot_tab();
+            translate([0, 0, switch_hold_down_clear + 0.05]) asm_switch();
+        }
 } else if (mode == "lid_screw_shank_fit") {
     intersection() { lid_part(); lid_screw_shank_fit_probe(); }
 } else if (mode == "lid_screw_head_fit") {
