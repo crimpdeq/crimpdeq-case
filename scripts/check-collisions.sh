@@ -144,6 +144,7 @@ checks=(
     "lid_switch empty"
     "lid_switch_shifted empty"
     "lid_switch_hold_down nonempty"
+    "lid_switch_back_stop nonempty"
     "lid_switch_wires empty"
     "lid_battery_wires empty"
     "lid_loadcell_wires empty"

@@ -24,11 +24,11 @@ seam_z = pcb_module_top_z + top_clear;
 usb_lid_pocket_top_z = usb_top_z + usb_lid_clear;
 lid_top_z = seam_z + lid_t;
 
-// The front wall is as far back as the front screw posts allow: they stand on
-// the floor in front of the load cell, screw_edge_inset inside the front face.
+// The screws drive into posts that rise through the load cell's edge notches,
+// so the front wall stands screw_edge_inset in front of the notch centers.
 // The board's front edge sits at the wall and the battery behind its pad end,
 // so every wire reaches its pad from below; both lie over the load cell.
-outer_front_y = -(lc_W / 2 + loadcell_guard_clear + screw_post_d / 2 + screw_edge_inset);
+outer_front_y = -(lc_W / 2 + screw_edge_inset);
 inner_front_y = outer_front_y + wall_t;
 pcb_front_y = inner_front_y + pcb_front_gap;
 pcb_y = pcb_front_y + pcb_L / 2;
@@ -38,6 +38,7 @@ battery_front_y = pcb_y + pcb_pad_y_max + wire_d / 2 + cable_pad_battery_clear;
 battery_y = battery_front_y + bat_L / 2;
 battery_rear_y = battery_front_y + bat_L;
 inner_end_x = lc_L / 2 + loadcell_guard_clear;
+notch_x = lc_L / 2 - notch_xA;
 // The end walls carry the grooves for the lid slot-wall ends.
 end_groove_x = inner_end_x + slot_wall_fit + slot_seal_overlap;
 outer_end_x = end_groove_x + wall_t;
@@ -46,12 +47,12 @@ outer_end_x = end_groove_x + wall_t;
 // and the band behind the battery mirrors the board's front band.
 inner_rear_y = -inner_front_y;
 outer_rear_y = -outer_front_y;
-notch_x = lc_L / 2 - notch_xA;
 
-// The screws sit screw_edge_inset inside the front and rear faces, beside the
-// board; the front posts guide its long edges.
-screw_x = pcb_W / 2 + pcb_guide_clear + screw_post_d / 2;
-screw_y = outer_rear_y - screw_edge_inset;
+// Each screw post fills a notch, rises to the seam and merges into the front
+// or rear wall in front of the plate's edge.
+screw_post_d = notch_d - 2 * notch_pin_clear;
+screw_x = notch_x;
+screw_y = lc_W / 2;
 screw_centers = [[-screw_x, -screw_y], [screw_x, -screw_y], [-screw_x, screw_y], [screw_x, screw_y]];
 // The seated head sinks this far below the lid top in its countersink.
 screw_head_sink = (screw_countersink_d - screw_head_d) / 2;
@@ -60,31 +61,34 @@ screw_tip_depth = screw_len + screw_head_sink - lid_t;
 // Clear bore from the post top down to the threaded length.
 shank_clear_depth = screw_tip_depth - screw_thread_len;
 
-// Slide switch along the flat front wall, right of the right front screw
-// post, standing above the load cell, so its lugs and joints may reach back
-// over it. Each ear holder runs from the body end to the ear tip; the left
-// one stops at the post.
-switch_x = screw_x + screw_post_d / 2 + switch_clear + switch_flange_l / 2;
-switch_z = loadcell_top_z + switch_loadcell_clear + switch_body_w / 2;
-switch_ear_z = span(switch_z, switch_flange_w / 2);
-switch_body_z = span(switch_z, switch_body_w / 2);
+// Upright slide switch right of the right front screw post. Its body and
+// lugs stand above the load cell, so they may reach back over it; below them
+// its lower ear reaches down in front of the load cell to a holder: a floor
+// ledge, side walls and a lip behind it. A lid rib backs the upper ear.
+switch_x = screw_x + screw_post_d / 2 + switch_clear + switch_body_w / 2;
+switch_z = loadcell_top_z + switch_loadcell_clear + switch_body_l / 2;
+switch_ear_z = span(switch_z, switch_flange_l / 2);
+switch_body_z = span(switch_z, switch_body_l / 2);
 switch_body_y = inner_front_y + switch_flange_t; // flange back face
 switch_body_rear_y = switch_body_y + switch_body_depth;
 switch_lug_tip_y = switch_body_rear_y + switch_lug_len;
 switch_rear_y = switch_lug_tip_y + switch_joint_len; // end of the solder joints
-switch_knob_x = span(switch_x, (switch_travel + switch_knob_w) / 2); // over its travel
-switch_knob_slot_x = span(switch_x, (switch_travel + switch_knob_w) / 2 + switch_knob_clear);
+switch_knob_z = span(switch_z, (switch_travel + switch_knob_w) / 2); // over its travel
+switch_knob_slot_x = span(switch_x, switch_knob_w / 2 + switch_knob_clear);
 switch_lip_y = [switch_body_y + switch_clear, switch_body_y + switch_clear + switch_lip_t];
-switch_holder_dx = [switch_body_l / 2 + switch_clear, switch_flange_l / 2 + switch_clear]; // from switch_x
-switch_outer_x = switch_x + switch_holder_dx[1];
+switch_holder_half_w = switch_flange_w / 2 + switch_clear + switch_lip_t;
+switch_holder_top_z = switch_body_z[0] - switch_clear;
+// The lid rib behind the upper ear clears it wherever the lid seats.
+switch_lid_rib_y = [switch_body_y + lid_seat_play + switch_hold_down_clear,
+    switch_body_y + lid_seat_play + switch_hold_down_clear + switch_lip_t];
 
 // 45 degree chamfers at the four corners: |x| +/- y = chamfer_k. The inner
 // chamfers pass outside the guarded load-cell corners and leave the switch
-// and its ear holders on the flat front wall.
+// holder on the flat front wall.
 chamfer_wall_k = wall_t * sqrt(2);
 chamfer_k = max(
     lc_L / 2 + lc_W / 2 + 2 * loadcell_guard_clear + chamfer_wall_k,
-    switch_outer_x - inner_front_y + chamfer_wall_k
+    switch_x + switch_holder_half_w - inner_front_y + chamfer_wall_k
 );
 inner_chamfer_k = chamfer_k - chamfer_wall_k;
 
@@ -102,6 +106,8 @@ battery_stop_rear_y = battery_rear_y + battery_end_stop_clear;
 pcb_column_x = [pcb_support_windows[0][0], pcb_support_windows[1][1]];
 pcb_column_y = [inner_front_y, -lc_W / 2 - loadcell_guard_clear];
 pcb_column_top_z = pcb_board_bottom_z - pcb_bottom_parts_h - pcb_part_clear;
+// Ribs on the front wall beside the column guide the board's long edges.
+pcb_guide_x = [pcb_W / 2 + pcb_guide_clear, pcb_W / 2 + pcb_guide_clear + pcb_guide_t];
 // The two battery leads leave the middle of its front end stacked at
 // mid-height and turn right along it to the lane beside the column.
 battery_lead_z = battery_bottom_z + bat_T / 2;
@@ -160,23 +166,27 @@ slot_wall_outer_y = carabiner_slot_d / 2 + loadcell_slot_wall_t;
 // carabiner_slot_inner_x where that reaches further out.
 carabiner_slot_edge_x = max(eye_x - carabiner_slot_d / 2, carabiner_slot_inner_x);
 
-assert(screw_y + screw_post_d / 2 >= inner_rear_y - 0.01,
-    "Screw posts must merge into the front and rear walls.");
-assert(screw_y - screw_post_d / 2 > battery_stop_rear_y + battery_rear_stop_t,
-    "The rear screw posts must stay behind the battery and its rear stop.");
+assert(outer_end_x - screw_x >= screw_edge_inset,
+    "The screws must sit screw_edge_inset inside the end faces.");
+assert(screw_x - screw_post_d / 2 > battery_side_stop_x[1] + lid_seat_play,
+    "The screw posts must stand beside the battery and its side stops.");
+assert(pcb_column_y[1] - inner_front_y >= 2,
+    "The PCB column must give the board's support fingers 2 mm in front of the load cell.");
 assert(battery_front_y >= -lc_W / 2 && battery_rear_y <= lc_W / 2,
     "The battery must lie on the load cell.");
 assert(switch_ear_z[0] > floor_top_z,
-    "The switch ears must stand on their floor ledges.");
-assert(switch_body_z[1] + switch_hold_down_clear < seam_z - lid_lip_depth,
-    "The switch must stay below the lid lip, under its hold-down tab.");
-assert(switch_lip_y[1] < -lc_W / 2 - notch_d / 2,
-    "The switch ear holders must stay in front of the front notch pins.");
-assert(switch_z + switch_knob_w / 2 + switch_knob_clear < seam_z - 2,
+    "The switch must stand on its floor ledge.");
+assert(switch_ear_z[1] + switch_hold_down_clear <= seam_z,
+    "The lid must stop the switch lifting.");
+assert(switch_holder_top_z - switch_ear_z[0] >= 2,
+    "The holder lip must back at least 2 mm of the lower ear.");
+assert(switch_lip_y[1] < -lc_W / 2 - loadcell_guard_clear,
+    "The switch holder must stand in front of the load cell.");
+assert(switch_knob_z[1] + switch_knob_clear < seam_z - 2,
     "The lid tab must close the knob slot over at least 2 mm.");
 assert(switch_rear_y < -slot_wall_outer_y,
     "The switch must stay in front of the carabiner slot walls.");
-assert(battery_hold_down_y[0] - pcb_column_y[1] > wire_d + 0.2,
+assert(battery_hold_down_y[0] + screw_y - screw_post_d / 2 > wire_d + 0.2,
     "The switch wires need a lane between the front screw posts and the battery front stops.");
 assert(chamfer_k - outer_rear_y > 0,
     "The chamfers must leave flat front and rear walls.");
@@ -205,9 +215,9 @@ assert(battery_side_stop_x[1] < carabiner_slot_edge_x,
     "The battery side stops must stay out of the carabiner slots.");
 assert(battery_stop_chamfer < battery_side_stop_t,
     "The battery stop chamfers must leave flat rib bottoms.");
-// The backs of the plate's front notches mark where the battery's front goes.
-assert(abs(battery_front_y - (-lc_W / 2 + notch_d / 2)) < battery_end_stop_clear,
-    "The battery front must line up with the backs of the front notches.");
+// The fronts of the rear screw posts mark where the battery's rear goes.
+assert(abs(battery_rear_y - (screw_y - screw_post_d / 2)) < battery_end_stop_clear,
+    "The battery rear must line up with the fronts of the rear screw posts.");
 assert(carabiner_shank_d < eye_ring_bore_d && eye_ring_bore_d < eye_d,
     str("Carabiner diameters must satisfy shank < ring bore < eye. Got ",
         carabiner_shank_d, ", ", eye_ring_bore_d, ", ", eye_d, " mm."));
@@ -217,7 +227,7 @@ assert(carabiner_slot_inner_x < eye_x - carabiner_shank_d / 2,
 assert(slot_wall_outer_y + slot_wall_fit < lc_W / 2,
     "Carabiner slot walls must leave the load-cell corners covered.");
 assert(notch_x - notch_d / 2 > bat_W / 2 + battery_side_clear,
-    "The notch pins must clear the battery.");
+    "The screw posts must clear the battery.");
 assert(usb_pocket_floor_y - outer_front_y > 0 && inner_front_y - usb_pocket_floor_y >= usb_pocket_min_web,
     str("USB-C pocket must leave a front-wall web. web=", inner_front_y - usb_pocket_floor_y, " mm."));
 
@@ -233,6 +243,19 @@ module each_screw(z_pos) {
     for (c = screw_centers)
         translate([c[0], c[1], z_pos])
             children();
+}
+
+// Each screw post and the web joining it to the front or rear wall, reaching
+// embed into the wall. In front of the plate's edge the web is no wider than
+// the post in its notch.
+module screw_posts_2d(embed = 0) {
+    for (c = screw_centers)
+        hull() {
+            translate(c)
+                circle(d = screw_post_d);
+            translate([c[0] - screw_post_d / 2, c[1] > 0 ? c[1] : -inner_rear_y - embed])
+                square([screw_post_d, inner_rear_y + embed - screw_y]);
+        }
 }
 
 // Octagonal plan with flat front, rear and end walls and 45 degree chamfers,

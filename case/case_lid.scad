@@ -17,7 +17,7 @@ $fn = render_fn;
 
 /*** Enclosure parameters ***/
 screw_hole_lead_in_d = 3.8; // underside funnel for easier post entry during assembly
-screw_hole_lead_in_depth = 0.6;
+screw_hole_lead_in_depth = 0.3;
 
 internal_feature_embed = 0.15; // overlap underside features into the roof for a fused STL
 
@@ -36,15 +36,19 @@ assert(lid_lip_clear <= (screw_clear_d - screw_d) / 2,
 assert(lid_lip_chamfer < lid_lip_t && lid_lip_chamfer < lid_lip_depth,
     "The lip chamfer must leave a flat lip face.");
 
-// Strip inside the main walls, clear of the board, the screw posts and the
-// end-wall grooves.
+// Strip inside the main walls, clear of the board and its guide ribs, the
+// screw posts, the switch and the end-wall grooves.
 module lid_lip_2d() {
     difference() {
         offset(delta = -lid_lip_clear)
             cavity_2d();
         offset(delta = -lid_lip_clear - lid_lip_t)
             cavity_2d();
-        square([2 * (screw_x + screw_post_d / 2 + lid_lip_clear), 2 * outer_rear_y + 1], center = true);
+        square([2 * (pcb_guide_x[1] + lid_lip_clear), 2 * outer_rear_y + 1], center = true);
+        offset(delta = lid_lip_clear)
+            screw_posts_2d();
+        translate([switch_x - switch_holder_half_w - lid_lip_clear, -outer_rear_y - 1])
+            square([2 * (switch_holder_half_w + lid_lip_clear), switch_lid_rib_y[1] + lid_lip_clear + outer_rear_y + 1]);
         square([2 * outer_end_x + 1, 2 * (slot_wall_outer_y + slot_wall_fit + lid_lip_clear)], center = true);
     }
 }
@@ -204,15 +208,14 @@ module battery_rear_stop() {
     battery_stop(x, y, x, [y[0] + battery_stop_chamfer, y[1]]);
 }
 
-// Fills the knob slot above the knob, and behind the wall stops the switch
-// body lifting. It clears the slot sides and the switch, flange included,
-// wherever the lid seats.
+// Fills the knob slot above the knob's travel, and a rib behind the upper ear
+// backs the switch. Both clear the slot sides and the switch wherever the lid
+// seats.
 module switch_slot_tab() {
-    x = [switch_knob_slot_x[0] + lid_seat_play, switch_knob_slot_x[1] - lid_seat_play];
-    y_split = inner_front_y - lid_seat_play - switch_hold_down_clear;
-    box(x, [outer_front_y, y_split],
-        [switch_z + switch_knob_w / 2 + switch_knob_clear, seam_z + internal_feature_embed]);
-    box(x, [y_split, switch_body_rear_y],
+    box([switch_knob_slot_x[0] + lid_seat_play, switch_knob_slot_x[1] - lid_seat_play],
+        [outer_front_y, inner_front_y - lid_seat_play - switch_hold_down_clear],
+        [switch_knob_z[1] + switch_knob_clear, seam_z + internal_feature_embed]);
+    box(span(switch_x, switch_flange_w / 2), switch_lid_rib_y,
         [switch_body_z[1] + switch_hold_down_clear, seam_z + internal_feature_embed]);
 }
 
