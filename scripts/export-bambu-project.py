@@ -35,9 +35,11 @@ PLATE_NAME = "Main body and lid"
 
 PROCESS_OVERRIDES = {
     "layer_height": "0.2",
-    # Five loops fill the 2.0 mm shell with perimeters.
+    # Five loops fill the 2.0 mm slot walls with perimeters; the 1.6 mm shell
+    # takes four.
     "wall_loops": "5",
-    # Five top and five bottom layers make the 2.0 mm floor and lid solid.
+    # Five top and five bottom layers cover the eight layers of the 1.6 mm
+    # floor and lid, so both are solid.
     "top_shell_layers": "5",
     "bottom_shell_layers": "5",
     "sparse_infill_density": "20%",
