@@ -3,7 +3,8 @@
 // - screw holes aligned with case_main.scad
 // - carabiner slot walls that close the electronics bay above the load cell
 // - USB-C receptacle pocket and shell clamp, PCB rear stops, battery hold-downs,
-//   side stops and rear stop
+//   side, front and rear stops
+// - switch tab closing the knob slot and holding the switch down
 // - countersunk screw holes
 // - locating lip inside the main walls
 //
@@ -16,7 +17,7 @@ $fn = render_fn;
 
 /*** Enclosure parameters ***/
 screw_hole_lead_in_d = 3.8; // underside funnel for easier post entry during assembly
-screw_hole_lead_in_depth = 0.6;
+screw_hole_lead_in_depth = 0.3;
 
 internal_feature_embed = 0.15; // overlap underside features into the roof for a fused STL
 
@@ -35,15 +36,19 @@ assert(lid_lip_clear <= (screw_clear_d - screw_d) / 2,
 assert(lid_lip_chamfer < lid_lip_t && lid_lip_chamfer < lid_lip_depth,
     "The lip chamfer must leave a flat lip face.");
 
-// Strip inside the main walls, clear of the board, the screw posts and the
-// end-wall grooves.
+// Strip inside the main walls, clear of the board and its guide ribs, the
+// screw posts, the switch and the end-wall grooves.
 module lid_lip_2d() {
     difference() {
         offset(delta = -lid_lip_clear)
             cavity_2d();
         offset(delta = -lid_lip_clear - lid_lip_t)
             cavity_2d();
-        square([2 * (screw_x + screw_post_d / 2 + lid_lip_clear), 2 * outer_rear_y + 1], center = true);
+        square([2 * (pcb_guide_x[1] + lid_lip_clear), 2 * outer_rear_y + 1], center = true);
+        offset(delta = lid_lip_clear)
+            screw_posts_2d();
+        translate([switch_x - switch_holder_half_w - lid_lip_clear, -outer_rear_y - 1])
+            square([2 * (switch_holder_half_w + lid_lip_clear), switch_lid_rib_y[1] + lid_lip_clear + outer_rear_y + 1]);
         square([2 * outer_end_x + 1, 2 * (slot_wall_outer_y + slot_wall_fit + lid_lip_clear)], center = true);
     }
 }
@@ -101,17 +106,29 @@ module led_view_holes() {
 }
 
 // Close the electronics bay above the load cell around each slot; the
-// straight wall ends reach into the end-wall grooves.
+// straight wall ends reach into the end-wall grooves. Their battery faces are
+// chamfered at the bottom like the battery side stops, so they leave the
+// stops' lead-in to them.
 module lid_carabiner_slot_walls() {
-    translate([0, 0, lid_hold_down_z])
-        linear_extrude(height = seam_z + internal_feature_embed - lid_hold_down_z)
-            intersection() {
-                union() {
-                    carabiner_slot_wall_2d(-1);
-                    carabiner_slot_wall_2d(1);
+    x_in = carabiner_slot_inner_x - loadcell_slot_wall_t;
+    difference() {
+        translate([0, 0, lid_hold_down_z])
+            linear_extrude(height = seam_z + internal_feature_embed - lid_hold_down_z)
+                intersection() {
+                    union() {
+                        carabiner_slot_wall_2d(-1);
+                        carabiner_slot_wall_2d(1);
+                    }
+                    lid_slot_wall_bound_2d();
                 }
-                lid_slot_wall_bound_2d();
+        for (s = [-1, 1])
+            hull() {
+                box(s * [x_in - 0.1, x_in + battery_stop_chamfer], span(0, slot_wall_outer_y),
+                    [lid_hold_down_z - 0.1, lid_hold_down_z]);
+                box(s * [x_in - 0.1, x_in], span(0, slot_wall_outer_y),
+                    [lid_hold_down_z + battery_stop_chamfer, lid_hold_down_z + battery_stop_chamfer + 0.01]);
             }
+    }
 }
 
 module lid_carabiner_slot_cuts() {
@@ -157,22 +174,49 @@ module battery_hold_downs() {
             [battery_top_z + battery_hold_down_clear, seam_z + internal_feature_embed]);
 }
 
-// Ribs from each hold-down down beside the battery, chamfered on its side.
+// A stop from the lid down to just above the load cell, spanning x and y. At
+// the bottom it narrows to x_low and y_low on its battery side over
+// battery_stop_chamfer, so the closing lid pushes the battery into place.
+module battery_stop(x, y, x_low, y_low) {
+    z_chamfer = lid_hold_down_z + battery_stop_chamfer;
+    hull() {
+        box(x, y, [z_chamfer, seam_z + internal_feature_embed]);
+        box(x_low, y_low, [lid_hold_down_z, z_chamfer]);
+    }
+}
+
+// Ribs from each hold-down down beside the battery.
 module battery_side_stops() {
     x0 = battery_side_stop_x[0];
     x1 = battery_side_stop_x[1];
-    z_chamfer = lid_hold_down_z + battery_side_stop_chamfer;
     for (s = [-1, 1])
-        hull() {
-            box(s * [x0, x1], battery_hold_down_y, [z_chamfer, seam_z + internal_feature_embed]);
-            box(s * [x0 + battery_side_stop_chamfer, x1], battery_hold_down_y, [lid_hold_down_z, z_chamfer]);
-        }
+        battery_stop(s * [x0, x1], battery_hold_down_y, s * [x0 + battery_stop_chamfer, x1], battery_hold_down_y);
+}
+
+// Ribs from each hold-down's front end down in front of the battery's corner.
+module battery_front_stops() {
+    y = [battery_hold_down_y[0], battery_stop_front_y];
+    for (s = [-1, 1])
+        battery_stop(s * [battery_hold_down_x[0], battery_side_stop_x[1]], y,
+            s * [battery_hold_down_x[0], battery_side_stop_x[1]], [y[0], y[1] - battery_stop_chamfer]);
 }
 
 // The battery ends over the load cell, so this wall stops just above it.
 module battery_rear_stop() {
-    box(span(0, bat_W / 2 - battery_rear_stop_inset), [battery_stop_rear_y, battery_stop_rear_y + battery_rear_stop_t],
-        [lid_hold_down_z, seam_z + internal_feature_embed]);
+    x = span(0, bat_W / 2 - battery_rear_stop_inset);
+    y = [battery_stop_rear_y, battery_stop_rear_y + battery_rear_stop_t];
+    battery_stop(x, y, x, [y[0] + battery_stop_chamfer, y[1]]);
+}
+
+// Fills the knob slot above the knob's travel, and a rib behind the upper ear
+// backs the switch. Both clear the slot sides and the switch wherever the lid
+// seats.
+module switch_slot_tab() {
+    box([switch_knob_slot_x[0] + lid_seat_play, switch_knob_slot_x[1] - lid_seat_play],
+        [outer_front_y, inner_front_y - lid_seat_play - switch_hold_down_clear],
+        [switch_knob_z[1] + switch_knob_clear, seam_z + internal_feature_embed]);
+    box(span(switch_x, switch_flange_w / 2), switch_lid_rib_y,
+        [switch_body_z[1] + switch_hold_down_clear, seam_z + internal_feature_embed]);
 }
 
 module brand_engrave_lid() {
@@ -194,7 +238,9 @@ module lid_part() {
             pcb_rear_stops();
             battery_hold_downs();
             battery_side_stops();
+            battery_front_stops();
             battery_rear_stop();
+            switch_slot_tab();
         }
         screw_holes();
         led_view_holes();

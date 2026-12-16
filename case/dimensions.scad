@@ -37,20 +37,20 @@ gauge_cover_y = 4.3; // center offset toward the wire exit
 loadcell_wire_bundle = [2.0, 1.4]; // four ~0.7 mm wires two by two: width, height
 // Floor pads hold the plate this far above the cover's underside, with room
 // for its wires beside it.
-loadcell_cover_clear = 0.5;
+loadcell_cover_clear = 0.3;
 loadcell_pad_size = [3, 4]; // X, Y
 loadcell_pad_edge_inset = 2; // from the plate's long edges
 
 notch_d = 6;
 notch_xA = 20;
 notch_xB = 60;
-notch_pin_clear = 0.1; // radial, floor pins in the notches
+notch_pin_clear = 0.1; // radial, screw posts in the notches
 
-// Shell shared by the main body and lid: five 0.4 mm perimeters in the walls,
-// ten 0.2 mm layers in the floor and lid.
-wall_t = 2.0;
-floor_t = 2.0;
-lid_t = 2.0;
+// Shell shared by the main body and lid: four 0.4 mm perimeters in the walls,
+// eight 0.2 mm layers in the floor and lid.
+wall_t = 1.6;
+floor_t = 1.6;
+lid_t = 1.6;
 // Rounds the outer vertical edges.
 case_corner_r = 1;
 
@@ -59,17 +59,18 @@ loadcell_guard_clear = 0.5;
 // Lid features over the load cell stop this far above it, so a printed part
 // slightly off size cannot hold the lid open.
 loadcell_hold_down_clear = 0.6;
-// As thick as the shell: the tall lid slot walls take carabiner strikes.
-loadcell_slot_wall_t = wall_t;
+// Five perimeters, thicker than the shell: the tall lid slot walls take
+// carabiner strikes.
+loadcell_slot_wall_t = 2.0;
 loadcell_slot_clear_z = 0.3;
 // Gap from the lid slot-wall ends to the main body. The lid lip locates the
 // lid; at 0.2 mm the tall wall ends wedged into the slightly undersized
 // printed cavity and held the lid open.
-slot_wall_fit = 0.6;
+slot_wall_fit = 0.4;
 // Each lid slot-wall end reaches this far into a groove in the end wall, so
 // the gap round it is a labyrinth instead of a slit from the slot into the
 // bay.
-slot_seal_overlap = 1.5;
+slot_seal_overlap = 1.0;
 
 // Battery: 800 mAh 102530 LiPo with its protection board, 10 x 25 x 30 mm
 // overall. It lies flat on the load cell with its protection-board end, which
@@ -79,25 +80,26 @@ bat_L = 30;
 bat_W = 25;
 bat_T = 10;
 battery_side_clear = 0.5; // to the bay walls beside the eye slots
-battery_stop_clear = 0.3; // to the front column
-battery_lead_clear = 0.3; // round the leads in the front column's recess
 // Lid hold-downs beside the board stop this far above the battery. They limit
 // how far it can lift without pressing it onto the load cell, whose reading
 // would shift under the load.
 battery_hold_down_clear = 0.3;
-// The hold-downs stop this far inside the battery's rear edge and behind the
-// switch wire bend.
+// The hold-downs stop this far inside the battery's rear edge.
 battery_hold_down_inset = 0.5;
 // Lid ribs beside the battery stop it along X, the axis it hangs on. Both are
 // on the lid, so a lid seated off center carries the battery with it instead
-// of pinching it, and the clearance may be smaller than lid_seat_play. The
-// chamfer on each rib's battery side centers the battery as the lid closes.
+// of pinching it, and the clearance may be smaller than lid_seat_play.
 battery_side_stop_clear = 0.3;
 battery_side_stop_t = 1.2;
-battery_side_stop_chamfer = 0.8;
-// Lid wall behind the battery, which ends over the load cell. Its gap is
-// larger than lid_seat_play, so the lid seats without pushing the battery.
-battery_rear_stop_clear = 0.6;
+// Lid ribs in front of the battery's corners and a lid wall behind it stop it
+// along Y; all end over the load cell. Their gap is larger than
+// lid_seat_play, so the lid seats without pushing the battery. The front ribs
+// are as thin as the side ribs, leaving room for the switch wires.
+battery_end_stop_clear = 0.6;
+// Every battery stop is chamfered on its battery side at the bottom, so the
+// closing lid pushes a battery placed off by up to its clearance plus this
+// into place.
+battery_stop_chamfer = 0.8;
 battery_rear_stop_t = 2.4;
 battery_rear_stop_inset = 3; // from the battery's sides
 
@@ -156,8 +158,9 @@ usb_overmold_stop_gap = 0.3;
 usb_hole_clear = 0.55; // around the connector body
 usb_pocket_clear = 0.4; // around the cable overmold
 usb_pocket_min_web = 0.8; // front wall left behind the pocket
-// The receptacle rises above the seam into a lid pocket this far clear of it.
-usb_lid_clear = 0.4;
+// The receptacle rises above the seam into a lid pocket this far clear of it,
+// leaving 1 mm of lid over it. Only the clamp touches its flat shell top.
+usb_lid_clear = 0.15;
 // The lid clamp presses the board onto the column fingers through the flat
 // shell top, right above them, by one 0.2 mm layer: it ends on a layer
 // boundary and the lid flexes to absorb it.
@@ -183,10 +186,11 @@ status_led_view_d = 2.6;
 rgb_led_view_d = 3.2;
 
 // Stack spacing
-battery_to_pcb_gap = 0.5; // battery top to the board's bottom parts
+battery_to_pcb_gap = 0.4; // battery top to the board's bottom parts
 pcb_front_gap = 0.2; // board front edge to the inner front wall
-pcb_guide_clear = 0.25; // board long edges to the front screw posts
-top_clear = 0.5; // minimum ESP32 module-to-lid gap
+pcb_guide_clear = 0.25; // board long edges to the front guide ribs
+pcb_guide_t = 1.2;
+top_clear = 0.3; // minimum ESP32 module-to-lid gap
 // Lid tabs behind the board's rear edge take USB-C insertion loads. The
 // chamfer on each tab's board side pushes a board that slid back during
 // assembly forward as the lid closes.
@@ -195,27 +199,45 @@ pcb_rear_stop_t = 2.4;
 pcb_rear_stop_below = 1.0; // reach below the board underside
 pcb_rear_stop_chamfer = 0.8;
 
-// Front-wall switch (KCD11 10x15 mm). Measured 15.2 mm from its front to the
-// end of its heat-shrunk solder joints; all of it is taken as behind the
-// outer wall face, the worst case.
-switch_w = 15; // along X
-switch_h = 10; // along Z
-switch_depth = 15.2;
-switch_clear = 0.4;
-switch_flange = 1.0; // bezel lip beyond the opening on the outer face
-// The bezel is held only by friction in its wall opening. v2.0.0's 3.0 mm
-// wall held it; a collar behind the front wall restores that length.
-switch_grip_len = 3.0;
-switch_collar_t = 1.2;
-// Room behind the solder joints for the wires to turn up over the battery.
-switch_wire_bend = 3.5;
-switch_loadcell_clear = 0.5; // switch underside above the load cell
+// SS12F15VG4 slide switch (SPDT, wired as on/off), from the Vimex SS-12F15
+// drawing and the seller's 13 mm overall height. It stands upright behind the
+// front wall, its flange on the inner face and its knob, sliding along Z,
+// through a wall slot. The flange's ear holes are not used.
+switch_flange_l = 19.6; // along Z
+switch_flange_w = 4.6; // along X
+switch_flange_t = 0.45;
+switch_body_l = 11.5; // along Z
+switch_body_w = 5.5; // along X
+switch_body_depth = 5.0; // flange to the terminal base
+switch_knob_w = 3.0; // square
+switch_knob_h = 4.5; // above the flange
+switch_travel = 3.2;
+// Three solder lugs on the body's center line, pitch apart along Z. Wires go
+// to the middle (common) lug and the upper one, heat-shrunk over the lug, and
+// bend toward the screw post.
+switch_lug_pitch = 3.0;
+switch_lug_w = 1.6;
+switch_lug_t = 0.46;
+switch_lug_len = 3.0;
+switch_joint_d = 2.5;
+switch_joint_len = 0.5; // beyond the lug tips
+// It drops in from above. Its lower ear slides down a groove between the
+// wall and a lip, with side walls, onto a floor ledge. A lid rib backs the
+// upper ear and the lid stops it lifting. The knob slot runs out through the
+// top of the main body; a lid tab closes it above the knob.
+switch_clear = 0.3; // round the lower ear in its groove
+switch_knob_clear = 0.3; // round the knob in its slot
+switch_lip_t = 1.2;
+switch_hold_down_clear = 0.2; // lid above the switch, and its rib behind the upper ear
+switch_loadcell_clear = 0.5; // switch body above the load cell
 
 // Countersunk Phillips self-tapping screws, sold as M2.5x10, shared by main
 // and lid. Their coarse ~0.9 mm pitch thread forms in PLA with far less
-// torque than the M2.5 machine screws that twisted off in the V3 posts. Each
-// center sits at least this far inside the outer faces, as in v2.0.0.
-// Screwing into a pilot 3.4 mm from a face split the wall along a layer line.
+// torque than the M2.5 machine screws that twisted off in the V3 posts. They
+// drive into posts that rise from the floor through the load cell's four edge
+// notches, which also retain it. Each center sits at least this far inside
+// the outer faces, as in v2.0.0. Screwing into a pilot 3.4 mm from a face
+// split the wall along a layer line.
 screw_edge_inset = 5.25;
 screw_len = 10.3; // measured overall, head included
 screw_d = 2.4; // measured across the thread crests
@@ -224,7 +246,6 @@ screw_head_h = (screw_head_d - screw_d) / 2; // its 90 degree cone down to the t
 // Lid countersink diameter at the lid top. The head seats
 // (screw_countersink_d - screw_head_d) / 2 below flush.
 screw_countersink_d = 5.0;
-screw_post_d = 6.5;
 // The seated screw forms its thread in the post only over this length above
 // its tip; a clear bore takes the rest, so the post top cannot bulge into the
 // lid. The 6 mm thread of the same pilot took more torque than these
@@ -237,8 +258,8 @@ screw_thread_len = 4;
 screw_thread_d = 2.1;
 screw_thread_tip_clear = 0.6; // pilot depth beyond the screw tip
 // Bore above the threaded length. Printed holes come out about 0.15 mm small;
-// this must still clear the thread crests.
-screw_shank_clear_d = 3.0;
+// this must still clear the thread crests, and leave 1.5 mm of post rim.
+screw_shank_clear_d = 2.8;
 screw_clear_d = 3.0; // lid hole, loose so the lid seats easily on the posts
 // 90 degree countersink from the lid top down to the clearance hole.
 countersink_depth = (screw_countersink_d - screw_clear_d) / 2;
@@ -261,7 +282,7 @@ brand_font = "Liberation Sans:style=Bold"; // bundled with OpenSCAD
 brand_depth = 0.8;
 // Both titles are centered and this long, the largest that keeps the lid one
 // brand_led_clear from the LED holes, so it never opens their windows.
-brand_l = 48.6;
+brand_l = 40.6;
 brand_led_clear = 0.6;
 // Rear-wall title, spanning the flat rear wall.
 rear_brand_text = "crimpdeq.com";
