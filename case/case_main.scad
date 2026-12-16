@@ -4,7 +4,7 @@
 // - screw posts through the load cell's edge notches, which retain it, with
 //   pilots for the self-tapping screws, threaded only near the tip
 // - floor column carrying the PCB under the USB-C connector, and guide ribs
-// - front-wall USB-C opening, switch holder and knob slot
+// - front-wall USB-C opening, switch holder, knob slot and ON/OFF labels
 // - open carabiner U-slots
 //
 
@@ -36,6 +36,8 @@ assert(pcb_guide_x[0] > max([for (p = pcb_cable_pads) abs(p[0])]) + wire_d / 2 +
     "The board guide ribs must leave a lane beside the wire pads.");
 assert(usb_x + usb_pocket_w / 2 < switch_knob_slot_x[0] - 1,
     "The switch knob slot must clear the USB-C pocket.");
+assert(2 * (switch_label_size + 2 * switch_label_bolden) <= switch_knob_z[1] - switch_knob_z[0] - 1,
+    "The ON and OFF labels must stay 1 mm apart.");
 
 module loadcell_pads() {
     for (x_sign = [-1, 1], y_sign = [-1, 1])
@@ -119,6 +121,19 @@ module switch_knob_slot() {
         [switch_lid_tab_z[0] - switch_knob_clear, seam_z + 0.1]);
 }
 
+// ON beside the knob's upper position, level with its top, and OFF beside its
+// lower one, level with its bottom; they read from the front.
+module switch_labels() {
+    for (l = [["ON", "top", switch_knob_z[1] - switch_label_bolden],
+              ["OFF", "bottom", switch_knob_z[0] + switch_label_bolden]])
+        translate([switch_knob_slot_x[0] - switch_label_gap - switch_label_bolden,
+                   outer_front_y + switch_label_depth, l[2]])
+            rotate([90, 0, 0])
+                linear_extrude(height = switch_label_depth + 0.1)
+                    offset(r = switch_label_bolden)
+                        text(l[0], size = switch_label_size, font = brand_font, halign = "right", valign = l[1]);
+}
+
 // Centered on the bottom face, mirrored so it reads from below.
 module brand_engrave_bottom() {
     translate([0, 0, -0.1])
@@ -159,6 +174,7 @@ module main_part() {
         carabiner_slot_cuts();
         end_wall_grooves();
         switch_knob_slot();
+        switch_labels();
         usb_hole_cut();
         usb_pocket_cut();
         brand_engrave_bottom();

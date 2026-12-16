@@ -111,7 +111,8 @@ clears it wherever the lid seats.
 
 The slide switch stands upright behind the front wall, right of the right front screw post. Its
 flange lies on the inner wall face and its knob slides vertically in a wall slot, standing 2.9 mm
-proud of the front face. Its body and lugs stand 0.5 mm above the load cell; below them, its
+proud of the front face. ON and OFF are engraved left of the slot, beside the knob's upper and
+lower positions; the knob up joins the common lug to the wired upper lug. Its body and lugs stand 0.5 mm above the load cell; below them, its
 lower ear reaches down in front of the load cell into a holder groove with a floor ledge, side
 walls and a lip behind it. The knob slot runs out through the top of the main body, so the
 switch drops in; a lid tab closes the slot above the knob, a lid rib backs the upper ear and the
