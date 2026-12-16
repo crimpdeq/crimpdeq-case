@@ -230,13 +230,15 @@ switch_knob_clear = 0.3; // round the knob in its slot
 switch_lip_t = 1.2;
 switch_hold_down_clear = 0.2; // lid above the switch, and its rib behind the upper ear
 switch_loadcell_clear = 0.5; // switch body above the load cell
-// Front-wall labels left of the knob slot, level with the knob's two
-// positions. The slider joins the common lug to the lug at its own end, so
-// the knob up, toward the wired upper lug, is ON.
-switch_label_size = 2.2; // cap height
-// Widens the strokes to about 0.55 mm, so a 0.4 mm nozzle prints them on a wall.
-switch_label_bolden = 0.1;
-switch_label_depth = 0.4;
+// Front-wall labels left of the knob slot, beside the knob's two positions.
+// The slider joins the common lug to the lug at its own end, so the knob up,
+// toward the wired upper lug, is ON. Printed on a wall, a gap narrower than
+// about 0.45 mm in a layer fills in; at 2.2 mm with bolder strokes the gaps
+// inside the N closed.
+switch_label_size = 2.8; // cap height
+switch_label_stretch = 1.4; // along X, so every layer of the N keeps a 0.45 mm gap
+switch_label_depth = 0.6;
+switch_label_spacing = 1.0; // between ON and OFF
 switch_label_gap = 1.0; // from the knob slot
 
 // Countersunk Phillips self-tapping screws, sold as M2.5x10, shared by main

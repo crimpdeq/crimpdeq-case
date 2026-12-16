@@ -36,8 +36,9 @@ assert(pcb_guide_x[0] > max([for (p = pcb_cable_pads) abs(p[0])]) + wire_d / 2 +
     "The board guide ribs must leave a lane beside the wire pads.");
 assert(usb_x + usb_pocket_w / 2 < switch_knob_slot_x[0] - 1,
     "The switch knob slot must clear the USB-C pocket.");
-assert(2 * (switch_label_size + 2 * switch_label_bolden) <= switch_knob_z[1] - switch_knob_z[0] - 1,
-    "The ON and OFF labels must stay 1 mm apart.");
+assert(switch_z + switch_label_spacing / 2 + switch_label_size <= switch_lid_tab_z[0]
+    && switch_z - switch_label_spacing / 2 - switch_label_size >= switch_knob_z[0] - switch_knob_clear,
+    "The ON and OFF labels must stay within the knob slot's height.");
 
 module loadcell_pads() {
     for (x_sign = [-1, 1], y_sign = [-1, 1])
@@ -121,16 +122,15 @@ module switch_knob_slot() {
         [switch_lid_tab_z[0] - switch_knob_clear, seam_z + 0.1]);
 }
 
-// ON beside the knob's upper position, level with its top, and OFF beside its
-// lower one, level with its bottom; they read from the front.
+// ON above OFF, centered on the knob's travel and within the slot's height,
+// reading from the front.
 module switch_labels() {
-    for (l = [["ON", "top", switch_knob_z[1] - switch_label_bolden],
-              ["OFF", "bottom", switch_knob_z[0] + switch_label_bolden]])
-        translate([switch_knob_slot_x[0] - switch_label_gap - switch_label_bolden,
-                   outer_front_y + switch_label_depth, l[2]])
+    for (l = [["ON", "bottom", switch_z + switch_label_spacing / 2],
+              ["OFF", "top", switch_z - switch_label_spacing / 2]])
+        translate([switch_knob_slot_x[0] - switch_label_gap, outer_front_y + switch_label_depth, l[2]])
             rotate([90, 0, 0])
                 linear_extrude(height = switch_label_depth + 0.1)
-                    offset(r = switch_label_bolden)
+                    scale([switch_label_stretch, 1])
                         text(l[0], size = switch_label_size, font = brand_font, halign = "right", valign = l[1]);
 }
 
