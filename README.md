@@ -115,7 +115,8 @@ proud of the front face. Its body and lugs stand 0.5 mm above the load cell; bel
 lower ear reaches down in front of the load cell into a holder groove with a floor ledge, side
 walls and a lip behind it. The knob slot runs out through the top of the main body, so the
 switch drops in; a lid tab closes the slot above the knob, a lid rib backs the upper ear and the
-lid stops it lifting. Its wires bend toward the post and run left behind it and in front of the
+lid stops it lifting. The tab runs right through a wider wall notch to a cheek beside the switch
+body that joins the rib and the lid lip, so they print as one piece, not as slender pillars. Its wires bend toward the post and run left behind it and in front of the
 battery's front stop rib to the SW pads. The column sits between the J3 and J4 wire-pad columns,
 and lanes beside it, inside the guide ribs, carry the load-cell, battery and switch wires to
 their pads.

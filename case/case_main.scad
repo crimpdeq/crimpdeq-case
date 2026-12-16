@@ -111,10 +111,12 @@ module switch_holder() {
 }
 
 // The knob slot runs out through the top of the main body, so the switch
-// drops in; the lid tab closes it above the knob.
+// drops in. Above the knob a wider notch takes the lid tab, which closes it.
 module switch_knob_slot() {
     box(switch_knob_slot_x, [outer_front_y - 0.1, inner_front_y + 0.1],
         [switch_knob_z[0] - switch_knob_clear, seam_z + 0.1]);
+    box(switch_tab_notch_x, [outer_front_y - 0.1, inner_front_y + 0.1],
+        [switch_lid_tab_z[0] - switch_knob_clear, seam_z + 0.1]);
 }
 
 // Centered on the bottom face, mirrored so it reads from below.

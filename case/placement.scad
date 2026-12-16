@@ -81,6 +81,13 @@ switch_holder_top_z = switch_body_z[0] - switch_clear;
 // The lid rib behind the upper ear clears it wherever the lid seats.
 switch_lid_rib_y = [switch_body_y + lid_seat_play + switch_hold_down_clear,
     switch_body_y + lid_seat_play + switch_hold_down_clear + switch_lip_t];
+// The lid tab over the knob runs right through a wider wall notch to a cheek
+// beside the switch body, which joins the rib and the lid lip, so the lid
+// prints them as one piece instead of slender pillars.
+switch_lid_tab_z = [switch_knob_z[1] + switch_knob_clear, seam_z];
+switch_lid_cheek_x = [switch_x + switch_body_w / 2 + lid_seat_play + switch_hold_down_clear,
+    switch_x + switch_body_w / 2 + lid_seat_play + switch_hold_down_clear + switch_lip_t];
+switch_tab_notch_x = [switch_knob_slot_x[0], switch_lid_cheek_x[1] + lid_seat_play];
 
 // 45 degree chamfers at the four corners: |x| +/- y = chamfer_k. The inner
 // chamfers pass outside the guarded load-cell corners and leave the switch
