@@ -35,6 +35,8 @@ assert(lid_lip_clear <= (screw_clear_d - screw_d) / 2,
     "The lip must locate the lid before the screws touch their lid holes.");
 assert(lid_lip_chamfer < lid_lip_t && lid_lip_chamfer < lid_lip_depth,
     "The lip chamfer must leave a flat lip face.");
+assert(switch_lid_cheek_x[1] > switch_x + switch_holder_half_w + lid_lip_clear,
+    "The switch tab cheek must join the lid lip.");
 
 // Strip inside the main walls, clear of the board and its guide ribs, the
 // screw posts, the switch and the end-wall grooves.
@@ -208,15 +210,17 @@ module battery_rear_stop() {
     battery_stop(x, y, x, [y[0] + battery_stop_chamfer, y[1]]);
 }
 
-// Fills the knob slot above the knob's travel, and a rib behind the upper ear
-// backs the switch. Both clear the slot sides and the switch wherever the lid
-// seats.
+// Fills the knob slot and its wall notch above the knob's travel, in front of
+// the upper ear, and turns back beside the switch body as a cheek into the
+// lid lip. A rib from the cheek behind the upper ear backs the switch. All
+// clear the notch and the switch wherever the lid seats.
 module switch_slot_tab() {
-    box([switch_knob_slot_x[0] + lid_seat_play, switch_knob_slot_x[1] - lid_seat_play],
-        [outer_front_y, inner_front_y - lid_seat_play - switch_hold_down_clear],
-        [switch_knob_z[1] + switch_knob_clear, seam_z + internal_feature_embed]);
-    box(span(switch_x, switch_flange_w / 2), switch_lid_rib_y,
-        [switch_body_z[1] + switch_hold_down_clear, seam_z + internal_feature_embed]);
+    z = [switch_lid_tab_z[0], seam_z + internal_feature_embed];
+    box([switch_knob_slot_x[0] + lid_seat_play, switch_lid_cheek_x[1]],
+        [outer_front_y, inner_front_y - lid_seat_play - switch_hold_down_clear], z);
+    box(switch_lid_cheek_x, [outer_front_y, switch_lid_rib_y[1]], z);
+    box([switch_x - switch_flange_w / 2, switch_lid_cheek_x[1]], switch_lid_rib_y,
+        [switch_body_z[1] + switch_hold_down_clear, z[1]]);
 }
 
 module brand_engrave_lid() {

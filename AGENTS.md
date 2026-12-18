@@ -21,7 +21,7 @@
 - Case supports may touch the PCB only inside the bare bottom-side windows in `case/dimensions.scad`, and the lid only the flat USB-C shell top; re-derive the windows, cable pads, component positions and stack heights from `crimpdeq-pcb`'s `dist/index/circuit.json` (`npm run build`), at the PCB release with this case's major version, whenever the board changes. The board sits top side up and unrotated, so a tscircuit offset (x, y) from the board center is case-local (x, y); never mirror or rotate it.
 - Nothing in the main body may hang over the load cell or the battery: PCB supports stand on the floor in front of them, and the load cell, battery and board must drop in from above.
 - Keep wire routes from the switch, the battery's front leads and the load-cell strain gauge to the cable pads open, checked with realistic bundle sizes, and leave room under every cable pad for its solder joint. Keep the switch wire lane between the right front screw post and the battery's front stop rib open. Re-measure `gauge_cover_*`, the `switch_*` envelope and the battery if those parts change.
-- Keep internal supports chunky and fused to the floor or walls; no free-standing slender pillars.
+- Keep internal supports chunky and fused to the floor or walls; no free-standing slender pillars. Lid features hanging below the seam, such as the switch tab and rib, must join a wall, rib or the lid lip, not stand alone.
 - The main body prints as assembled, floor at Z=0; `print_layout=true` puts the lid's outer face on the bed.
 
 ## Validation
