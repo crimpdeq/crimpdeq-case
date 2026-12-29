@@ -2,6 +2,10 @@
 
 OpenSCAD source files for the Crimpdeq 3D-printable enclosure (main body + lid), including assembly models and collision checks used in CI.
 
+![Crimpdeq V4 case v4.1.0 model with the load cell, battery, PCB and slide switch](assets/case_v4.png)
+
+*V4 case (`v4.1.0`), model*
+
 ![Crimpdeq V3 cases](assets/case_v3.jpg)
 
 *V3 case*
@@ -10,8 +14,8 @@ OpenSCAD source files for the Crimpdeq 3D-printable enclosure (main body + lid),
 
 *V1 and V2 case*
 
-This branch holds a new case for the [crimpdeq-tscircuit](https://github.com/crimpdeq/crimpdeq-tscircuit)
-board (ADS1220 variant). It has not been printed or released yet; the photos show the earlier cases.
+The `main` branch holds the V4 case, for [PCB V4](https://github.com/crimpdeq/crimpdeq-pcb/releases/tag/v4.0.0). The latest release is
+[`v4.1.0`](https://github.com/crimpdeq/crimpdeq-case/releases/tag/v4.1.0).
 
 ## Print the case
 
@@ -20,11 +24,11 @@ Download `case_main.stl` and `case_lid.stl` from the release that matches your P
 orientation, so lay the lid on its outer face before slicing; later releases ship them in print
 layout. From `v3.1.0`, releases also include `crimpdeq-case.3mf`, a Bambu Studio project with
 both parts laid out and the [print settings](#build-the-bambu-studio-project) applied. The V3
-and tscircuit parts need no support.
+and V4 parts need no support.
 
-To assemble the V3 case, follow the [Crimpdeq book](https://book.crimpdeq.com/assembly/crimpdeq/index.html).
+To assemble the case, follow the [Crimpdeq book](https://book.crimpdeq.com/assembly/crimpdeq/index.html).
 
-Before printing the full tscircuit case, print the fit coupon: the front bands of both parts, up
+Before printing the full V4 case, print the fit coupon: the front bands of both parts, up
 to the LED windows, with the switch holder and knob slot, USB-C opening and cable pocket, PCB
 column and guide ribs, front screw posts, LED windows and the lid lip. Check that the load cell's
 front notches slide over the posts. Screw them together and check the fits on your printer.
@@ -34,7 +38,7 @@ openscad -D 'part="main"' -o /tmp/fit_coupon_main.stl case/fit_coupon.scad
 openscad -D 'part="lid"' -o /tmp/fit_coupon_lid.stl case/fit_coupon.scad
 ```
 
-The switch body stands over the load cell's front edge, so assemble in this order: load cell,
+In case `v4.1.0`, the switch body stands over the load cell's front edge, so assemble in this order: load cell,
 dropped over the four screw posts in its edge notches, then the switch, battery, PCB with its
 wires, and the lid. Solder the switch wires to its middle (common) lug and the upper one,
 heat-shrink both joints and bend the wires toward the right front screw post, then drop the
@@ -54,14 +58,20 @@ major version; PCB V1 uses case `v0.4.0`.
 
 | Case                                                                      | PCB                                                                    |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| This branch (unreleased)                                                  | [crimpdeq-tscircuit](https://github.com/crimpdeq/crimpdeq-tscircuit)   |
-| [`v3.1.0`](https://github.com/crimpdeq/crimpdeq-case/releases/tag/v3.1.0) | V3 ([`v3.0.0`](https://github.com/crimpdeq/crimpdeq-pcb/releases/tag/v3.0.0)) |
+| [`v4.1.0`](https://github.com/crimpdeq/crimpdeq-case/releases/tag/v4.1.0) | V4 ([`v4.0.0`](https://github.com/crimpdeq/crimpdeq-pcb/releases/tag/v4.0.0)) |
+| [`v3.2.0`](https://github.com/crimpdeq/crimpdeq-case/releases/tag/v3.2.0) | V3 ([`v3.0.0`](https://github.com/crimpdeq/crimpdeq-pcb/releases/tag/v3.0.0)) |
 | [`v2.0.0`](https://github.com/crimpdeq/crimpdeq-case/releases/tag/v2.0.0) | V2 ([`v2.0.0`](https://github.com/crimpdeq/crimpdeq-pcb/releases/tag/v2.0.0)) |
 | [`v0.4.0`](https://github.com/crimpdeq/crimpdeq-case/releases/tag/v0.4.0) | V1 ([`v1.0.1`](https://github.com/crimpdeq/crimpdeq-pcb/releases/tag/v1.0.1)) |
 
+Earlier releases of the same major version take other parts: `v4.0.0` a KCD11 switch, and `v3.1.0`
+a 2000 mAh battery, 10 × 34 × 50 mm, and M2.5×10 machine screws. The case for PCB V5
+(pre-release) is not released yet; the V4 case does not fit it.
+
 ## Components
 
-- [crimpdeq-tscircuit](https://github.com/crimpdeq/crimpdeq-tscircuit) PCB, 17 × 31.5 mm
+Parts for case `v4.1.0`:
+
+- [PCB V4](https://github.com/crimpdeq/crimpdeq-pcb/releases/tag/v4.0.0), 17 × 31.5 mm
 - 800 mAh 102530 LiPo battery, 10 × 25 × 30 mm with its protection board
 - SS12F15VG4 slide switch (SPDT, 19.6 mm flange, 3 mm knob with 3.2 mm travel), wired as
   on/off
@@ -70,7 +80,7 @@ major version; PCB V1 uses case `v0.4.0`.
 
 ## Design
 
-The case is 87.0 × 50.5 × 26.3 mm (V3: 97.1 × 77.4 × 30.6 mm): flat front, rear and end walls with
+The case is 87.0 × 50.5 × 26.3 mm (`v4.0.0`: 89.2 × 64.6 × 27.6 mm): flat front, rear and end walls with
 45° chamfers, symmetric about both axes. Everything stacks over the load cell:
 
 - The load cell goes in with its strain-gauge cover facing the floor and its wires toward the
@@ -94,7 +104,7 @@ The case is 87.0 × 50.5 × 26.3 mm (V3: 97.1 × 77.4 × 30.6 mm): flat front, r
 
 Each eye stays reachable through an isolated vertical U-slot that runs out through the case end,
 with 2.5 mm of clearance around the eye; on its inboard side it stays outside the battery bay
-wall. The slot exits 18 mm from the eye center (V3: 23 mm). The slot walls are 2 mm thick,
+wall. The slot exits 18 mm from the eye center (`v4.0.0`: 19.5 mm). The slot walls are 2 mm thick,
 thicker than the 1.6 mm shell, because the tall lid walls take carabiner strikes. The end walls carry a groove
 for each lid slot-wall end, so the gap round it is a labyrinth.
 
