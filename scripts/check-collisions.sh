@@ -22,11 +22,6 @@ if ! command -v python3 >/dev/null 2>&1; then
     exit 1
 fi
 
-openscad_cmd=(openscad)
-if [[ -z "${DISPLAY:-}" ]] && command -v xvfb-run >/dev/null 2>&1; then
-    openscad_cmd=(xvfb-run -a openscad)
-fi
-
 cpu_count() {
     if command -v nproc >/dev/null 2>&1; then
         nproc
@@ -58,11 +53,23 @@ if [[ ! "$check_jobs" =~ ^[0-9]+$ ]] || (( check_jobs < 1 )); then
 fi
 
 # A warning such as an undefined value can silently drop a probe and turn a
-# real collision into an empty result, so treat warnings as errors.
-openscad_defs=(
-    --hardwarnings
-    -D "render_fn=${render_fn}"
-)
+# real collision into an empty result, so treat warnings as errors. A failed
+# assertion also reports an empty object, so look for diagnostics in the log.
+run_openscad() {
+    local log_file="$1"
+    shift
+    local exit_code=0
+    openscad --hardwarnings -D "render_fn=${render_fn}" "$@" >"$log_file" 2>&1 || exit_code=$?
+    if grep -q '^ERROR:' "$log_file"; then
+        return 2
+    fi
+    # CGAL exports some valid contacts with a mesh warning, so only an empty
+    # result has to be free of them.
+    if (( exit_code != 0 )) && grep -q '^WARNING:' "$log_file"; then
+        return 2
+    fi
+    return "$exit_code"
+}
 
 checks=(
     "main_lid_eps_up empty"
@@ -174,21 +181,20 @@ check_mode() {
     local out_file="$tmp_dir/${mode}.stl"
     local status_file="$tmp_dir/${mode}.status"
     local error_file="$tmp_dir/${mode}.error"
-    local result
+    local result exit_code=0
 
-    if "${openscad_cmd[@]}" "${openscad_defs[@]}" -D "mode=\"${mode}\"" -o "$out_file" "$scad_file" >"$log_file" 2>&1; then
+    run_openscad "$log_file" -D "mode=\"${mode}\"" -o "$out_file" "$scad_file" || exit_code=$?
+    if (( exit_code == 0 )); then
         result="nonempty"
+    elif (( exit_code == 1 )) && grep -q "Current top level object is empty" "$log_file"; then
+        result="empty"
     else
-        if grep -q "Current top level object is empty" "$log_file"; then
-            result="empty"
-        else
-            printf '%-28s %s\n' "$mode" "openscad-error" >"$status_file"
-            {
-                echo "openscad error for mode=$mode"
-                tail -n 50 "$log_file" || true
-            } >"$error_file"
-            return 1
-        fi
+        printf '%-28s %s\n' "$mode" "openscad-error" >"$status_file"
+        {
+            echo "openscad error for mode=$mode"
+            tail -n 50 "$log_file" || true
+        } >"$error_file"
+        return 1
     fi
 
     printf '%-28s %s (expected %s)\n' "$mode" "$result" "$expected" >"$status_file"
@@ -201,32 +207,41 @@ check_mode() {
     fi
 }
 
-echo "Running collision matrix with: ${openscad_cmd[*]} ${openscad_defs[*]}"
+export_part() {
+    local name="$1"
+    local scad="$2"
+    local define="$3"
+    local log_file="$tmp_dir/${name}.log"
+
+    if ! run_openscad "$log_file" -D "$define" -o "$tmp_dir/${name}.stl" "$repo_root/case/$scad"; then
+        {
+            echo "Export failed: $name"
+            tail -n 50 "$log_file" || true
+        } >&2
+        return 1
+    fi
+}
+
+# xargs starts the next job as soon as any slot frees up, which `wait` alone
+# can't do in macOS's Bash 3.2. It passes each job arg_count words from stdin
+# and fails if any job does.
+run_jobs() {
+    local job="$1"
+    local arg_count="$2"
+    # shellcheck disable=SC2016 # expanded by the child shell
+    xargs -P "$check_jobs" -n "$arg_count" "$BASH" -c '"$@"' _ "$job"
+}
+
+export repo_root tmp_dir scad_file render_fn
+export -f run_openscad check_mode export_part
+
+echo "Running collision matrix with: $(openscad --version 2>&1), render_fn=$render_fn"
 echo "Running ${#checks[@]} checks with CHECK_JOBS=$check_jobs"
 
-pids=()
 failed=0
-for check in "${checks[@]}"; do
-    IFS=' ' read -r mode expected <<< "$check"
-    check_mode "$mode" "$expected" &
-    pids+=("$!")
-
-    # macOS ships Bash 3.2, which has no `wait -n`. Waiting for the oldest
-    # active job keeps the concurrency bounded and remains portable.
-    if (( ${#pids[@]} >= check_jobs )); then
-        if ! wait "${pids[0]}"; then
-            failed=1
-        fi
-        pids=("${pids[@]:1}")
-    fi
-done
-
-# Bash 3.2 treats an empty "${pids[@]}" as unbound under `set -u`.
-for pid in ${pids[@]+"${pids[@]}"}; do
-    if ! wait "$pid"; then
-        failed=1
-    fi
-done
+if ! printf '%s\n' "${checks[@]}" | run_jobs check_mode 2; then
+    failed=1
+fi
 
 for check in "${checks[@]}"; do
     IFS=' ' read -r mode _ <<< "$check"
@@ -255,14 +270,13 @@ fi
 echo "Collision checks passed."
 
 echo "Checking exported STL connectivity"
-main_stl="$tmp_dir/case_main.stl"
-lid_stl="$tmp_dir/case_lid.stl"
-"${openscad_cmd[@]}" "${openscad_defs[@]}" -D "print_layout=true" -o "$main_stl" "$repo_root/case/case_main.scad" >/dev/null 2>&1
-"${openscad_cmd[@]}" "${openscad_defs[@]}" -D "print_layout=true" -o "$lid_stl" "$repo_root/case/case_lid.scad" >/dev/null 2>&1
-coupon_main_stl="$tmp_dir/fit_coupon_main.stl"
-coupon_lid_stl="$tmp_dir/fit_coupon_lid.stl"
-"${openscad_cmd[@]}" "${openscad_defs[@]}" -D 'part="main"' -o "$coupon_main_stl" "$repo_root/case/fit_coupon.scad" >/dev/null 2>&1
-"${openscad_cmd[@]}" "${openscad_defs[@]}" -D 'part="lid"' -o "$coupon_lid_stl" "$repo_root/case/fit_coupon.scad" >/dev/null 2>&1
-python3 "$repo_root/scripts/check-stl-components.py" "$main_stl" "$lid_stl" "$coupon_main_stl" "$coupon_lid_stl"
+run_jobs export_part 3 <<'EOF'
+case_main case_main.scad print_layout=true
+case_lid case_lid.scad print_layout=true
+fit_coupon_main fit_coupon.scad part=\"main\"
+fit_coupon_lid fit_coupon.scad part=\"lid\"
+EOF
+python3 "$repo_root/scripts/check-stl-components.py" \
+    "$tmp_dir"/{case_main,case_lid,fit_coupon_main,fit_coupon_lid}.stl
 
 echo "STL connectivity checks passed."

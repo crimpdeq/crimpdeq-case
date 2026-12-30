@@ -8,11 +8,13 @@ on:
             - "case/**"
             - "scripts/**"
             - ".github/workflows/cad_ci.yml"
+            - ".github/actions/**"
     pull_request:
         paths:
             - "case/**"
             - "scripts/**"
             - ".github/workflows/cad_ci.yml"
+            - ".github/actions/**"
     workflow_dispatch:
 
 jobs:
@@ -22,10 +24,8 @@ jobs:
         steps:
             - name: Setup
               uses: actions/checkout@v6
-            - name: Install OpenSCAD (CLI)
-              run: |
-                  sudo apt-get update
-                  sudo apt-get install -y openscad xvfb
+            - name: Install OpenSCAD
+              uses: ./.github/actions/setup-openscad
             - name: Run collision checks
               run: CHECK_JOBS=4 OPENSCAD_RENDER_FN=24 bash scripts/check-collisions.sh
             - name: Set STL filename suffix

@@ -195,10 +195,11 @@ module usb_cable_fit_probe() {
         usb_center_z - usb_overmold_h / 2, usb_center_z + usb_overmold_h / 2, usb_overmold_corner_r);
 }
 
-// From the LED top to the inner face of its lid window.
+// From the LED top to the inner face of its lid window, stopping 0.01 mm short
+// so touching the window leaves no zero-thickness sliver.
 module led_sightline_probe(led_x, led_y, d, led_h) {
     translate([led_x, pcb_y + led_y, pcb_board_top_z + led_h])
-        cylinder(d = d, h = lid_top_z - led_window_t - pcb_board_top_z - led_h);
+        cylinder(d = d, h = lid_top_z - led_window_t - pcb_board_top_z - led_h - 0.01);
 }
 
 // The window layer over each LED, which the lid must fill.

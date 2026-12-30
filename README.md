@@ -161,9 +161,9 @@ on printed parts.
 
 ## Requirements
 
-- `openscad` (CLI and/or GUI)
+- `openscad` (CLI and/or GUI): CI and releases use the development snapshot pinned in `.github/actions/setup-openscad/action.yml`. The 2021.01 release also works, but takes minutes instead of seconds
 - `bash`
-- Optional for headless Linux runs: `xvfb-run` (the collision script uses it automatically when no `DISPLAY` is available)
+- `python3`
 
 ## Quick Start
 
@@ -257,6 +257,8 @@ CHECK_JOBS=4 OPENSCAD_RENDER_FN=24 bash scripts/check-collisions.sh
   - Runs collision checks
   - Builds `case_main.stl` and `case_lid.stl` in print layout
   - Uploads STL artifacts for CI runs
+- `.github/workflows/compat.yml`
+  - Runs the collision checks weekly on OpenSCAD 2021.01
 - `.github/workflows/release.yml`
   - Builds the release STL files in print layout and `crimpdeq-case.3mf` when a GitHub Release is created
   - Uploads them to the release assets
