@@ -53,11 +53,15 @@ jobs:
             - name: Build crimpdeq-case.3mf
               run: python3 scripts/export-bambu-project.py --output artifacts/crimpdeq-case.3mf
 
+            - name: Include license notices
+              run: cp LICENSE artifacts/
+
             - name: Upload case release files
               uses: actions/upload-artifact@v6
               with:
                   name: release-case-files
                   path: |
+                      artifacts/LICENSE
                       artifacts/case_main.stl
                       artifacts/case_lid.stl
                       artifacts/crimpdeq-case.3mf
@@ -79,6 +83,7 @@ jobs:
 
             - name: Verify release assets exist
               run: |
+                  test -s release-assets/case/LICENSE
                   test -f release-assets/case/case_main.stl
                   test -f release-assets/case/case_lid.stl
                   test -f release-assets/case/crimpdeq-case.3mf

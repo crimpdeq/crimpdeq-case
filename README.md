@@ -265,6 +265,13 @@ CHECK_JOBS=4 OPENSCAD_RENDER_FN=24 bash scripts/check-collisions.sh
 
 ## License
 
-This repository is source-available for personal and educational use only.
+The [Crimpdeq Non-Commercial Hardware License 1.0](LICENSE) lets you build,
+modify and repair the hardware for non-commercial personal use, teaching
+or research. You may pay a fabricator to make parts for your own build.
+Share files for free with credit, identify changes and keep the same license.
+Selling parts, kits or finished devices requires prior written permission.
 
-Commercial manufacture, sale of PCBs, sale of 3D-printed cases, kits, or assembled Crimpdeq devices requires prior written permission.
+Original Crimpdeq documentation and illustrations are licensed under
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Credit Crimpdeq, indicate changes and share
+adaptations under the same license for non-commercial use. Third-party
+material retains its own terms.
