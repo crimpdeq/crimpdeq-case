@@ -28,8 +28,10 @@
 
 - Run the full check after substantive geometry or clearance changes:
   `CHECK_JOBS=4 OPENSCAD_RENDER_FN=24 bash scripts/check-collisions.sh`
-- Use a timeout of 550 seconds for that command.
-- A deliberately empty OpenSCAD intersection exits non-zero; let `scripts/check-collisions.sh` interpret it. It runs OpenSCAD with `--hardwarnings`, because a warning can silently drop a probe and fake an empty result.
+- Use a timeout of 550 seconds for that command: it takes seconds on the snapshot, but minutes on OpenSCAD 2021.01.
+- CI and releases use the OpenSCAD snapshot pinned in `.github/actions/setup-openscad`; update its version and SHA-256 together. `compat.yml` runs the check weekly on OpenSCAD 2021.01, so keep the design compatible with both.
+- A deliberately empty OpenSCAD intersection exits non-zero; let `scripts/check-collisions.sh` interpret it. It runs OpenSCAD with `--hardwarnings` and rejects logged errors, because a warning or failed assertion can silently drop a probe and fake an empty result.
+- The snapshot's Manifold backend keeps zero-thickness slivers where faces coincide: stop a probe expected to be empty 0.01 mm short of any face it would touch.
 - Add collision modes in both `case/collision_check.scad` and `scripts/check-collisions.sh` when introducing a new fit invariant.
 - Both exported STLs must contain exactly one connected component.
 - Keep `scripts/check-collisions.sh` compatible with macOS Bash 3.2; do not use `wait -n`.
